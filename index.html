@@ -22,7 +22,6 @@
           </svg>
         </div>
 
-
         <div id="menu" aria-label="Menú del portafolio" aria-hidden="true">
           <button class="menu-item enabled" type="button">Toque único</button>
           <button class="menu-item" type="button">Contacto</button>
@@ -34,13 +33,13 @@
       </div>
       <div id="root"></div>
     </main>
-  <canvas id="hero-canvas"></canvas>
+    <canvas id="hero-canvas"></canvas>
+
+    <script type="module" src="/main.tsx"></script>
+    <script type="module" src="/components/particle-portfolio.js"></script>
+    <script type="module">
+      import { initHeroBackground } from './components/hero-background.js';
+      window.addEventListener('DOMContentLoaded', initHeroBackground);
+    </script>
   </body>
-  <script type="module" src="/main.tsx"></script>
-  <script type="module" src="/components/particle-portfolio.js"></script>
-  <script type="module">
-    import { initHeroBackground } from './components/hero-background.js';
-    window.addEventListener('DOMContentLoaded', initHeroBackground);
-  </script>
-</body>
 </html>
