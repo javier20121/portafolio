@@ -141,15 +141,9 @@ function introOffset(kind, t) {
 
 function sceneMix() {
   const cartel = document.querySelector('.cartel')
-  const gallery = document.querySelector('.gallery-section')
   const vh = window.innerHeight
   const cartelTop = cartel?.getBoundingClientRect().top ?? vh * 2
-  const galleryTop = gallery?.getBoundingClientRect().top ?? vh * 3
 
-  if (galleryTop < vh * 0.55) {
-    const t = clamp((vh * 0.55 - galleryTop) / (vh * 0.5), 0, 1)
-    return lerp(0.7, 0.85, t)
-  }
   if (cartelTop < vh * 0.62) {
     const t = clamp((vh * 0.62 - cartelTop) / (vh * 0.7), 0, 1)
     return lerp(1, 0.7, t)
