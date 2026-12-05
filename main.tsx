@@ -1,7 +1,7 @@
 import { StrictMode, useState, useEffect } from 'react'
 import { createRoot } from 'react-dom/client'
 import About from './components/About.tsx'
-import CartelSection from './cartel/files/CartelSection.tsx'
+import CartelSection from './cartel/files/CartelSection'
 import EnlaceSection from './components/EnlaceSection.tsx'
 import EveluSection from './components/EveluSection.tsx'
 import FiorelaSection from './components/FiorelaSection.tsx'
