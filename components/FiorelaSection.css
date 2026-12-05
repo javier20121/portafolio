@@ -12,6 +12,10 @@
   --f-paper: #f4f4f2;
   --f-white: #ffffff;
 
+  /* Nuevos tokens para mayor sofisticación y accesibilidad */
+  --f-transition-speed: 0.6s;
+  --f-ease-premium: cubic-bezier(0.22, 1, 0.36, 1);
+
   position: relative;
   width: 100%;
   background-color: var(--f-paper);
@@ -108,6 +112,11 @@
   margin-bottom: 0.5rem;
   filter: drop-shadow(0 14px 25px rgba(6, 72, 64, 0.14));
   will-change: transform, opacity;
+  transition: transform 0.4s var(--f-ease-premium);
+}
+
+.f-hero-logo-iso:hover {
+  transform: scale(1.05) rotate(2deg);
 }
 
 .f-hero-wordmark .f-wordmark__main {
@@ -233,11 +242,11 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: transform 0.25s ease;
+  transition: transform 0.3s var(--f-ease-premium);
 }
 
 .f-app-tile:hover {
-  transform: translateY(-6px) scale(1.05);
+  transform: translateY(-8px) scale(1.08) rotate(3deg);
 }
 
 .f-app-tile--light {
@@ -271,6 +280,11 @@
   height: clamp(64px, 7.5vw, 98px);
   border-radius: 50%;
   box-shadow: 0 10px 22px rgba(0, 0, 0, 0.18);
+  transition: transform 0.4s var(--f-ease-premium);
+}
+
+.f-swatch-circle:hover {
+  transform: scale(1.15);
 }
 
 .f-swatch-circle--gradient {
@@ -387,6 +401,11 @@
 .f-pattern-cell {
   width: clamp(72px, 8.5vw, 115px);
   height: clamp(72px, 8.5vw, 115px);
+  transition: transform 0.4s var(--f-ease-premium);
+}
+
+.f-pattern-cell:hover {
+  transform: scale(1.1) rotate(5deg);
 }
 
 .f-pattern-cell__svg {
@@ -395,7 +414,7 @@
 }
 
 /* ══════════════════════════════════════════════════
-   ESCENA 4: Packaging (Bolsa Ocre + Credencial Andrea)
+   ESCENA 4: Packaging (Bolsa Ocre + Credencial Andrea Dessbesel)
    ══════════════════════════════════════════════════ */
 .f-packaging-scene {
   position: absolute;
@@ -431,6 +450,11 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  transition: transform 0.5s var(--f-ease-premium);
+}
+
+.f-bag-mockup:hover {
+  transform: translateY(-10px) rotate(-2deg);
 }
 
 .f-bag-handle {
@@ -508,6 +532,11 @@
   padding: 2.2rem 1.5rem 0;
   overflow: hidden;
   transform: rotate(-5deg);
+  transition: transform 0.5s var(--f-ease-premium);
+}
+
+.f-lanyard-card:hover {
+  transform: rotate(0deg) scale(1.05);
 }
 
 .f-lanyard-ribbon {
@@ -628,6 +657,7 @@
   border-radius: 10px;
   box-shadow: 0 22px 45px rgba(0, 0, 0, 0.45);
   overflow: hidden;
+  transition: transform 0.5s var(--f-ease-premium);
 }
 
 .f-bcard--gold {
@@ -639,6 +669,10 @@
   justify-content: center;
   transform: rotate(-16deg);
   z-index: 3;
+}
+
+.f-bcard--gold:hover {
+  transform: rotate(-10deg) scale(1.05);
 }
 
 .f-bcard__bg-cross {
@@ -687,6 +721,10 @@
   justify-content: space-between;
   transform: rotate(8deg);
   z-index: 2;
+}
+
+.f-bcard--white:hover {
+  transform: rotate(4deg) scale(1.05);
 }
 
 .f-bcard__white-top {
@@ -742,6 +780,11 @@
   display: flex;
   transform: perspective(600px) rotateY(-18deg) rotateX(6deg);
   filter: drop-shadow(-15px 20px 25px rgba(0, 0, 0, 0.35));
+  transition: transform 0.5s var(--f-ease-premium);
+}
+
+.f-lightbox:hover {
+  transform: perspective(600px) rotateY(-10deg) rotateX(2deg) scale(1.05);
 }
 
 .f-lightbox__face {
@@ -829,6 +872,11 @@
   box-shadow: 0 25px 60px rgba(0, 0, 0, 0.55), -8px 8px 0 var(--f-black);
   overflow: hidden;
   background: var(--f-white);
+  transition: transform 0.5s var(--f-ease-premium);
+}
+
+.f-climax-sheet:hover {
+  transform: scale(1.02);
 }
 
 .f-climax-sheet img {
