@@ -1,29 +1,68 @@
-import { useLayoutEffect, useRef } from 'react';
+import { useLayoutEffect, useRef, type CSSProperties } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import missBonitaImg from '../img/optimized/BRANDBOARD Miss bonita-01.jpg';
+import boardImg from '../img/optimized/BRANDBOARD Miss bonita-01.jpg';
+import heroImg from '../img/optimized/mb-hero.jpg';
+import packagingImg from '../img/optimized/mb-packaging.jpg';
+import patternImg from '../img/optimized/mb-pattern.jpg';
+import monogramMask from '../img/optimized/mb-monogram.png';
+import wordmarkMask from '../img/optimized/mb-wordmark.png';
+import badgeMask from '../img/optimized/mb-badge.png';
+import lockupMask from '../img/optimized/mb-lockup.png';
 import './MissBonitaSection.css';
 
 gsap.registerPlugin(ScrollTrigger);
 
-/**
- * Monograma MB entrelazado con corona para Miss Bonita
- */
-function MissBonitaMonogram({ className = '' }: { className?: string }) {
-  return (
-    <svg className={className} viewBox="0 0 140 120" fill="none" xmlns="http://www.w3.org/2000/svg">
-      {/* Corona superior de 5 puntas */}
-      <path d="M52 24L58 12L65 20L72 12L78 24H52Z" fill="#E3C16F" stroke="#2A111B" strokeWidth="2" strokeLinejoin="round" />
-      <circle cx="58" cy="10" r="1.5" fill="#E3C16F" />
-      <circle cx="65" cy="17" r="1.5" fill="#E3C16F" />
-      <circle cx="72" cy="10" r="1.5" fill="#E3C16F" />
+/* ──────────────────────────────────────────────────────────
+   Logos reales del brandboard, recortados como máscaras.
+   El color sale de `currentColor`, así que el mismo archivo
+   sirve en crema, dorado o borgoña sin redibujar nada.
+   ────────────────────────────────────────────────────────── */
+type MarkKind = 'monogram' | 'wordmark' | 'badge' | 'lockup';
 
-      {/* Monograma M y B entrelazados */}
-      <path d="M35 90V35L50 65L65 35V90" stroke="#E3C16F" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M78 35H95C108 35 112 48 102 58C114 68 110 88 92 90H78V35Z" fill="none" stroke="#E3C16F" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
+const MARKS: Record<MarkKind, { src: string; label: string }> = {
+  monogram: { src: monogramMask, label: 'Monograma MB con corona' },
+  wordmark: { src: wordmarkMask, label: 'Miss Bonita' },
+  badge: { src: badgeMask, label: 'Sello ovalado Miss Bonita' },
+  lockup: { src: lockupMask, label: 'Miss Bonita, versión vertical' },
+};
+
+function Mark({ kind, className = '' }: { kind: MarkKind; className?: string }) {
+  const style = { '--mb-mask': `url("${MARKS[kind].src}")` } as CSSProperties;
+  return <span className={`mb-mark mb-mark--${kind} ${className}`} style={style} aria-hidden="true" />;
 }
+
+/* Paleta muestreada directamente del brandboard */
+const C = {
+  burgundy: '#95355a',
+  cream: '#f0e0d9',
+  paper: '#f8f7f8',
+  espresso: '#2d101b',
+  plum: '#462631',
+};
+
+const SWATCHES = [
+  { name: 'Crema', hex: '#F0E0D9', bg: '#f0e0d9', ink: '#2d101b' },
+  { name: 'Borgoña', hex: '#95355A', bg: '#95355a', ink: '#f0e0d9' },
+  { name: 'Malva', hex: '#A0466A', bg: '#a0466a', ink: '#f0e0d9' },
+];
+
+const TAGS = [
+  { pos: 'a', face: 'cream' },
+  { pos: 'b', face: 'wine' },
+  { pos: 'c', face: 'cream' },
+  { pos: 'd', face: 'wine' },
+  { pos: 'e', face: 'wine' },
+  { pos: 'f', face: 'cream' },
+] as const;
+
+const WIPE = {
+  up: 'inset(100% 0% 0% 0%)',
+  down: 'inset(0% 0% 100% 0%)',
+  left: 'inset(0% 0% 0% 100%)',
+  right: 'inset(0% 100% 0% 0%)',
+};
+const OPEN = 'inset(0% 0% 0% 0%)';
 
 export default function MissBonitaSection() {
   const rootRef = useRef<HTMLElement>(null);
@@ -35,267 +74,314 @@ export default function MissBonitaSection() {
     const q = (sel: string) => root.querySelector<HTMLElement>(sel)!;
     const qa = (sel: string) => gsap.utils.toArray<HTMLElement>(sel, root);
 
-    // Animación continua flotante del monograma principal
-    const floatTween = gsap.to(q('.mb-hero-logo'), {
-      y: -8,
-      duration: 2.2,
-      repeat: -1,
-      yoyo: true,
-      ease: 'sine.inOut',
-    });
-
     const mm = gsap.matchMedia();
 
-    mm.add('(min-width: 768px) and (prefers-reduced-motion: no-preference)', () => {
+    /* ── Una sola secuencia, dos largos (desktop / mobile) ── */
+    const build = (length: number, scrub: number, mobile: boolean) => {
       const tl = gsap.timeline({
         defaults: { ease: 'power2.inOut' },
         scrollTrigger: {
           trigger: root,
           start: 'top top',
-          end: () => `+=${window.innerHeight * 6.4}`,
+          end: () => `+=${window.innerHeight * length}`,
           pin: true,
           pinSpacing: true,
-          scrub: 0.8,
+          scrub,
           anticipatePin: 1,
           invalidateOnRefresh: true,
         },
       });
 
-      // ── ESCENA 1: Apertura en Borgoña Coquette + Monograma MB ──
-      tl.fromTo(
-        q('.mb-stage'),
-        { backgroundColor: '#0C4A42' },
-        { backgroundColor: '#8B264D', duration: 0.5, ease: 'power1.out' },
-        0
-      )
+      const pill = q('.mb-pill');
+      const ink = (bg: string, fg: string, at: string | number) =>
+        tl.to(pill, { backgroundColor: bg, color: fg, duration: 0.3 }, at);
+      const reveal = (sel: string, dir: keyof typeof WIPE, at: string) =>
+        tl.fromTo(q(sel), { clipPath: WIPE[dir] }, { clipPath: OPEN, duration: 0.85, ease: 'power3.inOut' }, at);
+      const caption = (sel: string, at: string) =>
+        tl.from(q(sel), { opacity: 0, y: 16, duration: 0.6 }, at);
+
+      /* 1 · Apertura: foto borgoña, monograma y logotipo */
+      tl.to(q('.mb-stage'), { backgroundColor: C.burgundy, duration: 0.5, ease: 'power1.out' }, 0)
+        .fromTo(pill, { y: -30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5 }, 0.1)
+        .from(q('.mb-hero-photo'), { opacity: 0, scale: 1.2, duration: 1.3, ease: 'power2.out' }, 0.1)
+        .from(q('.mb-hero-monogram'), { y: 36, opacity: 0, duration: 0.7 }, 0.55)
         .fromTo(
-          q('.mb-section-pill'),
-          { y: -40, opacity: 0, scale: 0.85 },
-          { y: 0, opacity: 1, scale: 1, duration: 0.5 },
-          0.1
+          q('.mb-hero-wordmark'),
+          { clipPath: 'inset(0% 100% 0% 0%)' },
+          { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.9 },
+          0.8
         )
-        .from(q('.mb-hero-logo'), { scale: 0.4, rotate: -15, opacity: 0, duration: 0.75, ease: 'back.out(1.7)' }, 0.15)
-        .from(q('.mb-hero-title'), { yPercent: 40, opacity: 0, duration: 0.7 }, '<0.15')
-        .from(q('.mb-hero-subtitle'), { opacity: 0, y: 20, duration: 0.6 }, '<0.2')
-        .to({}, { duration: 0.65 });
+        .from(qa('.mb-hero-fade'), { opacity: 0, y: 16, duration: 0.6, stagger: 0.12 }, 1.5)
+        .to(q('.mb-hero-photo'), { scale: 1.06, duration: 1.2, ease: 'none' }, 1.5)
+        .to({}, { duration: 0.5 });
 
-      // ── ESCENA 2: Franja Tripartita + 3 Variaciones de Marca ──
-      tl.to(q('.mb-hero-scene'), { opacity: 0, scale: 0.92, duration: 0.6 })
-        .to(q('.mb-section-pill'), { backgroundColor: '#F5E6DF', color: '#2A111B', duration: 0.3 }, '<')
-        .set(q('.mb-variations-scene'), { opacity: 1, pointerEvents: 'auto' })
-        .from(qa('.mb-swatch-bar'), { scaleX: 0, opacity: 0, duration: 0.6, stagger: 0.1, ease: 'power3.out' }, '<')
-        .from(qa('.mb-variation-box'), { y: 40, opacity: 0, duration: 0.7, stagger: 0.15, ease: 'back.out(1.4)' }, '<0.2')
-        .to({}, { duration: 0.9 });
+      /* 2 · Paleta y variaciones del logo */
+      tl.addLabel('s2');
+      reveal('.mb-s-variations', 'up', 's2');
+      ink(C.cream, C.espresso, 's2+=0.2');
+      tl.from(
+        qa('.mb-bar'),
+        { scaleX: 0, transformOrigin: 'left center', duration: 0.7, stagger: 0.12, ease: 'power3.out' },
+        's2+=0.5'
+      )
+        .from(qa('.mb-bar-label'), { opacity: 0, y: 10, duration: 0.4, stagger: 0.12 }, 's2+=0.95')
+        .from(qa('.mb-var-cell'), { opacity: 0, y: 28, duration: 0.7, stagger: 0.14 }, 's2+=0.85');
+      caption('.mb-cap-variations', 's2+=1.3');
+      tl.to({}, { duration: 0.9 });
 
-      // ── ESCENA 3: Bento Grid Editorial de 4 Paneles ──
-      tl.to(q('.mb-variations-scene'), { opacity: 0, yPercent: -15, pointerEvents: 'none', duration: 0.6 })
-        .to(q('.mb-stage'), { backgroundColor: '#FAF8F7', duration: 0.5 }, '<0.1')
-        .to(q('.mb-section-pill'), { backgroundColor: '#8B264D', color: '#FFFFFF', duration: 0.3 }, '<')
-        .set(q('.mb-bento-scene'), { opacity: 1, pointerEvents: 'auto' })
-        .from(qa('.mb-bento-panel'), { scale: 0.8, opacity: 0, duration: 0.7, stagger: 0.1, ease: 'back.out(1.4)' }, '<')
-        .to({}, { duration: 1.0 });
+      /* 3 · Sistema aplicado: grilla de paneles */
+      tl.addLabel('s3');
+      reveal('.mb-s-bento', 'right', 's3');
+      ink(C.cream, C.espresso, 's3+=0.2');
+      tl.fromTo(
+        qa('.mb-panel'),
+        { clipPath: WIPE.down },
+        { clipPath: OPEN, duration: 0.8, stagger: 0.12, ease: 'power3.out' },
+        's3+=0.5'
+      )
+        .from(qa('.mb-panel .mb-mark'), { opacity: 0, scale: 0.92, duration: 0.6, stagger: 0.12 }, 's3+=0.9')
+        .fromTo(q('.mb-pattern-img'), { yPercent: -4 }, { yPercent: 4, duration: 2, ease: 'none' }, 's3+=0.4');
+      caption('.mb-cap-bento', 's3+=1.3');
+      tl.to({}, { duration: 0.9 });
 
-      // ── ESCENA 4: Packaging de Boutique en 3D (Bolsas sobre Pedestal) ──
-      tl.to(q('.mb-bento-scene'), { opacity: 0, scale: 0.92, pointerEvents: 'none', duration: 0.6 })
-        .to(q('.mb-stage'), { backgroundColor: '#FAF8F7', duration: 0.5 }, '<0.1')
-        .to(q('.mb-section-pill'), { backgroundColor: '#E3C16F', color: '#2A111B', duration: 0.3 }, '<')
-        .set(q('.mb-packaging-scene'), { opacity: 1, pointerEvents: 'auto' })
-        .from(q('.mb-bag-burgundy'), { x: -80, y: 30, rotate: -4, opacity: 0, duration: 0.75, ease: 'power3.out' }, '<')
-        .from(q('.mb-bag-cream'), { x: 80, y: -30, rotate: 5, opacity: 0, duration: 0.75, ease: 'power3.out' }, '<0.15')
-        .to({}, { duration: 1.0 });
+      /* 4 · Packaging */
+      tl.addLabel('s4');
+      reveal('.mb-s-packaging', 'left', 's4');
+      ink(C.burgundy, C.cream, 's4+=0.2');
+      tl.fromTo(q('.mb-pkg-img'), { scale: 1.12 }, { scale: 1, duration: 2.2, ease: 'none' }, 's4+=0.2');
+      if (mobile) {
+        // en vertical la foto no entra entera: se recorre de una bolsa a la otra
+        tl.fromTo(
+          q('.mb-pkg-img'),
+          { x: 0 },
+          { x: () => -Math.max(q('.mb-pkg-img').offsetWidth - window.innerWidth, 0), duration: 1.6, ease: 'none' },
+          's4+=0.7'
+        );
+      }
+      caption('.mb-cap-packaging', 's4+=1.1');
+      tl.to({}, { duration: 0.9 });
 
-      // ── ESCENA 5: Universo de Etiquetas Colgantes (Hangtags P/M/G) ──
-      tl.to(q('.mb-packaging-scene'), { opacity: 0, yPercent: -15, pointerEvents: 'none', duration: 0.6 })
-        .to(q('.mb-stage'), { backgroundColor: '#2A111B', duration: 0.5 }, '<0.1')
-        .to(q('.mb-section-pill'), { backgroundColor: '#F5E6DF', color: '#2A111B', duration: 0.3 }, '<')
-        .set(q('.mb-tags-scene'), { opacity: 1, pointerEvents: 'auto' })
-        .from(qa('.mb-hangtag'), {
-          x: (i) => [0, 70, 0, -70][i % 4],
-          y: (i) => [70, 0, -70, 0][i % 4],
-          scale: 0.7,
-          rotate: (i) => (i === 0 ? -12 : i === 2 ? 12 : 0),
+      /* 5 · Etiquetas colgantes */
+      tl.addLabel('s5');
+      reveal('.mb-s-tags', 'up', 's5');
+      ink(C.cream, C.espresso, 's5+=0.2');
+      tl.from(
+        qa('.mb-tag'),
+        {
+          y: (i: number) => [-160, 170, -140, -120, 130, -150][i % 6],
+          rotation: (i: number) => [-14, 10, 12, -8, 9, -11][i % 6],
           opacity: 0,
-          duration: 0.75,
-          stagger: 0.12,
-          ease: 'back.out(1.5)',
-        }, '<')
-        .to({}, { duration: 1.0 });
-
-      // ── ESCENA 6: Clímax — Brandboard Oficial Completo + CTA ──
-      tl.to(q('.mb-tags-scene'), { scale: 0.9, opacity: 0, pointerEvents: 'none', duration: 0.6 })
-        .to(q('.mb-stage'), { backgroundColor: '#8B264D', duration: 0.4 }, '<')
-        .to(q('.mb-section-pill'), { opacity: 0, y: -30, duration: 0.3 }, '<')
-        .to(q('.mb-climax-scene'), { opacity: 1, pointerEvents: 'auto', duration: 0.7 }, '<0.2')
-        .from(q('.mb-climax-sheet'), { scale: 0.85, x: -70, duration: 0.75, ease: 'power3.out' }, '<')
-        .from(q('.mb-climax-footer'), { opacity: 0, y: 70, duration: 0.6, ease: 'power2.out' }, '<0.2')
-        .from(q('.mb-cta-button'), { opacity: 0, x: 70, duration: 0.5, ease: 'power2.out' }, '<0.15')
-        .to({}, { duration: 0.9 });
-    });
-
-    mm.add('(max-width: 767px)', () => {
-      const tlM = gsap.timeline({
-        scrollTrigger: {
-          trigger: root,
-          start: 'top top',
-          end: () => `+=${window.innerHeight * 4.4}`,
-          pin: true,
-          pinSpacing: true,
-          scrub: 0.6,
-          invalidateOnRefresh: true,
+          scale: 0.88,
+          duration: 0.85,
+          stagger: 0.11,
+          ease: 'back.out(1.25)',
         },
-      });
+        's5+=0.45'
+      );
+      caption('.mb-cap-tags', 's5+=1.3');
+      tl.to({}, { duration: 0.9 });
 
-      tlM
-        .fromTo(q('.mb-stage'), { backgroundColor: '#064840' }, { backgroundColor: '#8B264D', duration: 0.4 })
-        .from(q('.mb-hero-logo'), { scale: 0.5, opacity: 0, duration: 0.7 }, '<0.1')
-        .from(q('.mb-hero-title'), { y: 20, opacity: 0, duration: 0.7 }, '<0.15')
-        .to({}, { duration: 0.5 })
-        .to(q('.mb-hero-scene'), { opacity: 0, duration: 0.6 })
-        .set(q('.mb-packaging-scene'), { opacity: 1, pointerEvents: 'auto' })
-        .from(q('.mb-bag-burgundy'), { y: 30, opacity: 0, duration: 0.7 }, '<0.1')
-        .to({}, { duration: 0.6 })
-        .to(q('.mb-packaging-scene'), { opacity: 0, pointerEvents: 'none', duration: 0.6 })
-        .to(q('.mb-climax-scene'), { opacity: 1, pointerEvents: 'auto', duration: 0.8 })
-        .from(q('.mb-climax-sheet'), { scale: 0.88, y: 70, opacity: 0, duration: 0.8 }, '<')
-        .from(q('.mb-climax-footer'), { x: 70, opacity: 0, duration: 0.6 }, '<0.2')
-        .from(q('.mb-cta-button'), { y: -30, opacity: 0, duration: 0.5 }, '<0.15');
+      /* 6 · Lámina completa recorriéndose + cierre */
+      tl.addLabel('s6');
+      reveal('.mb-s-climax', 'down', 's6');
+      ink(C.cream, C.espresso, 's6+=0.2');
+      tl.from(q('.mb-board-frame'), { y: 60, opacity: 0, duration: 0.8, ease: 'power3.out' }, 's6+=0.5')
+        .to(
+          q('.mb-board'),
+          {
+            y: () => -Math.max(q('.mb-board').offsetHeight - q('.mb-board-frame').offsetHeight, 0),
+            duration: 2.6,
+            ease: 'none',
+          },
+          's6+=1.1'
+        )
+        .from(qa('.mb-end-fade'), { opacity: 0, y: 18, duration: 0.6, stagger: 0.14 }, 's6+=1.0')
+        .to({}, { duration: 0.8 });
+
+      /* Barra de progreso sincronizada con toda la secuencia */
+      tl.to(q('.mb-progress__bar'), { scaleX: 1, ease: 'none', duration: tl.duration() }, 0);
+    };
+
+    mm.add('(min-width: 768px) and (prefers-reduced-motion: no-preference)', () => {
+      build(6.6, 0.8, false);
+
+      // Las etiquetas cuelgan del agujero y se mecen apenas
+      qa('.mb-tag-swing').forEach((el, i) => {
+        gsap.fromTo(
+          el,
+          { rotation: i % 2 ? -1.8 : 1.8 },
+          {
+            rotation: i % 2 ? 1.8 : -1.8,
+            duration: 3.4 + i * 0.5,
+            ease: 'sine.inOut',
+            yoyo: true,
+            repeat: -1,
+            transformOrigin: '50% 8%',
+          }
+        );
+      });
     });
 
-    return () => {
-      floatTween.kill();
-      mm.revert();
-    };
+    mm.add('(max-width: 767px) and (prefers-reduced-motion: no-preference)', () => {
+      build(5.2, 0.6, true);
+    });
+
+    // Movimiento reducido: todo el contenido queda apilado y visible, sin pin ni animación
+    mm.add('(prefers-reduced-motion: reduce)', () => {
+      root.classList.add('is-static');
+      return () => root.classList.remove('is-static');
+    });
+
+    return () => mm.revert();
   }, []);
 
   return (
     <section ref={rootRef} className="miss-bonita-scroll-section" id="miss-bonita-brand" aria-label="Brandboard Miss Bonita">
       <div className="mb-stage">
-        <div className="mb-section-pill" aria-hidden="true">
-          <span className="mb-section-pill__dot" />
-          CASO DE ESTUDIO #04 · MISS BONITA BOUTIQUE
+        <div className="mb-pill" aria-hidden="true">
+          <span className="mb-pill__dot" />
+          Caso de estudio #04 · Miss Bonita
         </div>
 
-        {/* ── ESCENA 1: Hero Editorial ── */}
-        <div className="mb-hero-scene">
-          <MissBonitaMonogram className="mb-hero-logo" />
-          <h2 className="mb-hero-title">MISS BONITA</h2>
-          <p className="mb-hero-subtitle">Alta Costura &amp; Coquette Elegance</p>
-          <p className="mb-hero-desc">
-            Identidad visual sofisticada inspirada en la alta gama femenina. Líneas depuradas, coronas de distinción y texturas de seda perlada.
-          </p>
+        <div className="mb-progress" aria-hidden="true">
+          <div className="mb-progress__bar" />
         </div>
 
-        {/* ── ESCENA 2: Variaciones de Marca ── */}
-        <div className="mb-variations-scene" aria-hidden="true">
-          <div className="mb-swatch-bars">
-            <div className="mb-swatch-bar" style={{ backgroundColor: '#F5E6DF' }} />
-            <div className="mb-swatch-bar" style={{ backgroundColor: '#8B264D' }} />
-            <div className="mb-swatch-bar" style={{ backgroundColor: '#9E4266' }} />
+        {/* ═══ 1 · Apertura ═══ */}
+        <div className="mb-scene mb-s-hero">
+          <img className="mb-hero-photo" src={heroImg} alt="" />
+          <div className="mb-hero-veil" aria-hidden="true" />
+          <div className="mb-hero-content">
+            <h2 className="mb-sr">Miss Bonita</h2>
+            <Mark kind="monogram" className="mb-hero-monogram mb-mark--shine" />
+            <Mark kind="wordmark" className="mb-hero-wordmark" />
+            <p className="mb-hero-sub mb-hero-fade">Moda femenina</p>
+            <p className="mb-hero-desc mb-hero-fade">
+              Monograma MB con corona, logotipo serif y una paleta de borgoña y malva.
+            </p>
           </div>
-          <div className="mb-variations-grid">
-            <div className="mb-variation-box">
-              <MissBonitaMonogram className="mb-var-iso" />
-              <span>MISS BONITA</span>
+        </div>
+
+        {/* ═══ 2 · Paleta + variaciones ═══ */}
+        <div className="mb-scene mb-scene--later mb-s-variations" aria-hidden="true">
+          <div className="mb-bars">
+            {SWATCHES.map((s) => (
+              <div key={s.hex} className="mb-bar" style={{ backgroundColor: s.bg, color: s.ink }}>
+                <span className="mb-bar-label">
+                  <strong>{s.name}</strong>
+                  {s.hex}
+                </span>
+              </div>
+            ))}
+          </div>
+          <div className="mb-var-row">
+            <div className="mb-var-cell">
+              <Mark kind="lockup" className="mb-var-lockup" />
+              <span>Vertical</span>
             </div>
-            <div className="mb-variation-box">
-              <span className="mb-var-text">MISS BONITA</span>
+            <div className="mb-var-cell">
+              <Mark kind="wordmark" className="mb-var-wordmark" />
+              <span>Horizontal</span>
             </div>
-            <div className="mb-variation-box mb-var-oval">
-              <div className="mb-oval-ring">
-                <MissBonitaMonogram className="mb-var-iso-mini" />
+            <div className="mb-var-cell">
+              <Mark kind="badge" className="mb-var-badge" />
+              <span>Sello ovalado</span>
+            </div>
+          </div>
+          <div className="mb-caption mb-cap-variations">
+            <h3>Tres versiones del logo</h3>
+            <p>Vertical, horizontal y sello ovalado, en borgoña sobre fondo claro.</p>
+          </div>
+        </div>
+
+        {/* ═══ 3 · Grilla de aplicaciones ═══ */}
+        <div className="mb-scene mb-scene--later mb-s-bento" aria-hidden="true">
+          <div className="mb-bento">
+            <div className="mb-panel mb-panel--vert">
+              <Mark kind="wordmark" className="mb-vert-word" />
+            </div>
+            <div className="mb-panel mb-panel--pattern">
+              <img className="mb-pattern-img" src={patternImg} alt="" />
+            </div>
+            <div className="mb-panel mb-panel--dark">
+              <Mark kind="badge" className="mb-dark-badge" />
+            </div>
+            <div className="mb-panel mb-panel--mauve">
+              <Mark kind="monogram" className="mb-mauve-mono" />
+              <Mark kind="wordmark" className="mb-mauve-word" />
+            </div>
+          </div>
+          <div className="mb-caption mb-cap-bento">
+            <h3>Un logo, varios fondos</h3>
+            <p>Versión vertical en dorado, patrón de monogramas y coronas, sello dorado sobre ciruela y versión clara sobre malva.</p>
+          </div>
+        </div>
+
+        {/* ═══ 4 · Packaging ═══ */}
+        <div className="mb-scene mb-scene--later mb-s-packaging" aria-hidden="true">
+          <img className="mb-pkg-img" src={packagingImg} alt="" />
+          <div className="mb-caption mb-cap-packaging">
+            <h3>Bolsas de boutique</h3>
+            <p>Bolsa borgoña con logotipo dorado y bolsa crema con sello ovalado y asas de cinta borgoña.</p>
+          </div>
+        </div>
+
+        {/* ═══ 5 · Etiquetas ═══ */}
+        <div className="mb-scene mb-scene--later mb-s-tags" aria-hidden="true">
+          {TAGS.map((t) => (
+            <div key={t.pos} className={`mb-tag-swing mb-tag-swing--${t.pos}`}>
+              <div className={`mb-tag mb-tag--${t.face}`}>
+                <span className="mb-tag-hole" />
+                {t.face === 'cream' ? (
+                  <>
+                    <Mark kind="wordmark" className="mb-tag-word" />
+                    <span className="mb-tag-price">$</span>
+                    <span className="mb-tag-sizes">
+                      <i>P</i>
+                      <i>M</i>
+                      <i>G</i>
+                    </span>
+                  </>
+                ) : (
+                  <Mark kind="monogram" className="mb-tag-mono" />
+                )}
               </div>
             </div>
+          ))}
+          <div className="mb-caption mb-cap-tags">
+            <h3>Etiquetas colgantes</h3>
+            <p>Formato redondo con campo de precio y talles P, M y G.</p>
           </div>
         </div>
 
-        {/* ── ESCENA 3: Bento Grid 4 Paneles ── */}
-        <div className="mb-bento-scene" aria-hidden="true">
-          <div className="mb-bento-grid">
-            <div className="mb-bento-panel mb-bento-panel--vert">
-              <span>MISS BONITA</span>
+        {/* ═══ 6 · Lámina completa + cierre ═══ */}
+        <div className="mb-scene mb-scene--later mb-s-climax">
+          <div className="mb-end">
+            <div className="mb-board-frame">
+              <img
+                className="mb-board"
+                src={boardImg}
+                alt="Brandboard completo de Miss Bonita: logotipo, paleta, variaciones, packaging y etiquetas"
+                width={2481}
+                height={7015}
+                loading="lazy"
+                onLoad={() => ScrollTrigger.refresh()}
+              />
             </div>
-            <div className="mb-bento-panel mb-bento-panel--pattern">
-              <div className="mb-mini-pattern-grid">
-                {Array.from({ length: 6 }).map((_, i) => (
-                  <MissBonitaMonogram key={i} className="mb-mini-pat-svg" />
-                ))}
-              </div>
+            <div className="mb-end-info">
+              <h3 className="mb-end-title mb-end-fade">Miss Bonita</h3>
+              <p className="mb-end-credit mb-end-fade">Caso de estudio #04. Diseño de Criatto Estudio Creativo.</p>
+              <a
+                className="mb-cta mb-end-fade"
+                href="#gallery"
+                onClick={(e) => {
+                  e.preventDefault();
+                  document.querySelector('.gallery-section')?.scrollIntoView({ behavior: 'smooth' });
+                }}
+              >
+                Ver más trabajos
+              </a>
             </div>
-            <div className="mb-bento-panel mb-bento-panel--dark">
-              <div className="mb-oval-ring mb-oval-ring--gold">
-                <MissBonitaMonogram className="mb-var-iso-mini" />
-              </div>
-            </div>
-            <div className="mb-bento-panel mb-bento-panel--mauve">
-              <MissBonitaMonogram className="mb-var-iso" />
-              <span>MISS BONITA</span>
-            </div>
-          </div>
-        </div>
-
-        {/* ── ESCENA 4: Packaging en 3D (Bolsas) ── */}
-        <div className="mb-packaging-scene">
-          <div className="mb-bag-card mb-bag-burgundy">
-            <div className="mb-bag-handle" />
-            <div className="mb-bag-content">
-              <MissBonitaMonogram className="mb-bag-iso" />
-              <h4>MISS BONITA</h4>
-            </div>
-          </div>
-          <div className="mb-bag-card mb-bag-cream">
-            <div className="mb-bag-handle mb-bag-handle--ribbon" />
-            <div className="mb-bag-content">
-              <div className="mb-oval-ring">
-                <MissBonitaMonogram className="mb-var-iso-mini" />
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* ── ESCENA 5: Hangtags Circulares (P / M / G) ── */}
-        <div className="mb-tags-scene">
-          <div className="mb-hangtag">
-            <div className="mb-tag-hole" />
-            <h5>MISS BONITA</h5>
-            <div className="mb-tag-price">$ ............</div>
-            <div className="mb-tag-sizes">
-              <span>P</span><span>M</span><span>G</span>
-            </div>
-          </div>
-          <div className="mb-hangtag mb-hangtag--center">
-            <div className="mb-tag-hole" />
-            <MissBonitaMonogram className="mb-tag-iso-big" />
-          </div>
-          <div className="mb-hangtag">
-            <div className="mb-tag-hole" />
-            <h5>MISS BONITA</h5>
-            <div className="mb-tag-price">$ ............</div>
-            <div className="mb-tag-sizes">
-              <span>P</span><span>M</span><span>G</span>
-            </div>
-          </div>
-        </div>
-
-        {/* ── ESCENA 6: Clímax Brandboard Completo + CTA ── */}
-        <div className="mb-climax-scene">
-          <div className="mb-climax-sheet">
-            <img src={missBonitaImg} alt="Brandboard Miss Bonita Oficial" />
-          </div>
-          <div className="mb-climax-footer">
-            <div className="mb-climax-footer__top">
-              <div>Caso de Estudio <strong>#04 MISS BONITA</strong></div>
-              <div>Diseño por <span>Criatto Estudio Creativo</span></div>
-            </div>
-            <a
-              className="mb-cta-button"
-              href="#gallery"
-              onClick={(e) => {
-                e.preventDefault();
-                document.querySelector('.gallery-section')?.scrollIntoView({ behavior: 'smooth' });
-              }}
-            >
-              Ver más trabajos →
-            </a>
           </div>
         </div>
       </div>
