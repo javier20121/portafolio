@@ -496,26 +496,11 @@
   color: var(--mb-cream);
 }
 .mb-end-credit {
-  margin: 0.9rem 0 1.75rem;
+  margin: 0.9rem 0 0;
   font-size: clamp(0.9rem, 1.1vw, 1.02rem);
   line-height: 1.55;
   opacity: 0.88;
 }
-.mb-cta {
-  display: inline-block;
-  padding: 0.8rem 1.9rem;
-  border-radius: 9999px;
-  background: var(--mb-gold);
-  color: var(--mb-espresso);
-  font-size: 0.95rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-decoration: none;
-  box-shadow: 0 10px 24px rgba(45, 16, 27, 0.3);
-  transition: transform 0.2s ease, background-color 0.2s ease;
-}
-.mb-cta:hover { transform: translateY(-2px); background-color: #fff; }
-.mb-cta:focus-visible { outline: 2px solid var(--mb-cream); outline-offset: 3px; }
 
 /* ══════════ Movimiento reducido: todo apilado y visible ══════════ */
 .is-static .mb-stage { height: auto; overflow: visible; }
@@ -621,8 +606,7 @@
   .mb-board-frame { height: min(52svh, 460px); }
   .mb-end-info { max-width: none; text-align: center; }
   .mb-end-title { font-size: clamp(2.2rem, 11vw, 3rem); }
-  .mb-end-credit { margin: 0.5rem 0 1rem; font-size: 0.82rem; }
-  .mb-cta { padding: 0.7rem 1.5rem; font-size: 0.85rem; }
+  .mb-end-credit { margin: 0.5rem 0 0; font-size: 0.82rem; }
 }
 
 @media (max-height: 650px) and (min-width: 768px) {

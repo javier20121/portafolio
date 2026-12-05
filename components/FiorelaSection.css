@@ -859,29 +859,6 @@
   font-weight: 800;
 }
 
-.f-cta-button {
-  background-color: var(--f-gold);
-  color: var(--f-black);
-  font-family: 'Cairo', sans-serif;
-  font-weight: 900;
-  font-size: clamp(0.95rem, 1.6vw, 1.15rem);
-  text-transform: uppercase;
-  padding: 0.75rem 2rem;
-  border: 3px solid var(--f-black);
-  border-radius: 12px;
-  box-shadow: -5px 5px 0 var(--f-black);
-  cursor: pointer;
-  transition: all 0.2s ease;
-  text-decoration: none;
-  display: inline-block;
-}
-
-.f-cta-button:hover {
-  transform: translate(2px, -2px);
-  box-shadow: -7px 7px 0 var(--f-black);
-  background-color: var(--f-white);
-}
-
 /* ── Responsive ── */
 @media (max-width: 900px) {
   .f-type-pattern-scene {

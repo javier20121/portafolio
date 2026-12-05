@@ -351,11 +351,6 @@ export default function EveluSection() {
           { scale: 0.85, y: 70, duration: 0.75, ease: 'power3.out' },
           '<'
         )
-        .from(
-          q('.evelu-cta-button'),
-          { opacity: 0, y: 20, duration: 0.5, ease: 'power2.out' },
-          '+=0.15'
-        )
         .to({}, { duration: 0.9 });
     });
 
@@ -709,19 +704,6 @@ export default function EveluSection() {
                 Diseño por <span>Criatto Estudio Creativo</span>
               </div>
             </div>
-            <a
-              className="evelu-cta-button"
-              href="#fiorela-brand"
-              onClick={(e) => {
-                e.preventDefault();
-                const next =
-                  document.querySelector('#fiorela-brand') ||
-                  document.querySelector('.gallery-section');
-                next?.scrollIntoView({ behavior: 'smooth' });
-              }}
-            >
-              Siguiente Caso de Estudio →
-            </a>
           </div>
         </div>
       </div>

@@ -371,16 +371,6 @@ export default function MissBonitaSection() {
             <div className="mb-end-info">
               <h3 className="mb-end-title mb-end-fade">Miss Bonita</h3>
               <p className="mb-end-credit mb-end-fade">Caso de estudio #04. Diseño de Criatto Estudio Creativo.</p>
-              <a
-                className="mb-cta mb-end-fade"
-                href="#gallery"
-                onClick={(e) => {
-                  e.preventDefault();
-                  document.querySelector('.gallery-section')?.scrollIntoView({ behavior: 'smooth' });
-                }}
-              >
-                Ver más trabajos
-              </a>
             </div>
           </div>
         </div>

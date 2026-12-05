@@ -714,29 +714,6 @@
   font-weight: 800;
 }
 
-.evelu-cta-button {
-  background-color: var(--ev-turquesa);
-  color: var(--ev-white);
-  font-family: 'Cairo', sans-serif;
-  font-weight: 900;
-  font-size: clamp(0.95rem, 1.6vw, 1.15rem);
-  text-transform: uppercase;
-  padding: 0.75rem 2rem;
-  border: 3px solid var(--ev-ink);
-  border-radius: 12px;
-  box-shadow: -5px 5px 0 var(--ev-ink);
-  cursor: pointer;
-  transition: all 0.2s ease;
-  text-decoration: none;
-  display: inline-block;
-}
-
-.evelu-cta-button:hover {
-  transform: translate(2px, -2px);
-  box-shadow: -7px 7px 0 var(--ev-ink);
-  background-color: var(--ev-rosa);
-}
-
 /* ── Responsive ── */
 @media (max-width: 900px) {
   .evelu-split-scene {

@@ -204,11 +204,6 @@ export default function EnlaceSection() {
           { scale: 0.85, y: 70, duration: 0.75, ease: 'power3.out' },
           '<'
         )
-        .from(
-          q('.enlace-cta-button'),
-          { opacity: 0, y: 20, duration: 0.5, ease: 'power2.out' },
-          '+=0.15'
-        )
         .to({}, { duration: 0.9 });
     });
 
@@ -587,16 +582,6 @@ export default function EnlaceSection() {
                 Diseño por <span>Criatto Estudio Creativo</span>
               </div>
             </div>
-            <a
-              className="enlace-cta-button"
-              href="#gallery"
-              onClick={(e) => {
-                e.preventDefault();
-                document.querySelector('.gallery-section')?.scrollIntoView({ behavior: 'smooth' });
-              }}
-            >
-              Ver más trabajos →
-            </a>
           </div>
         </div>
       </div>
