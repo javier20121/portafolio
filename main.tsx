@@ -1,5 +1,6 @@
 import { StrictMode, useState, useEffect } from 'react'
 import { createRoot } from 'react-dom/client'
+import { Analytics } from '@vercel/analytics/react'
 import About from './components/About.tsx'
 import CartelSection from './cartel/files/CartelSection.tsx'
 import EnlaceSection from './components/EnlaceSection.tsx'
@@ -58,6 +59,7 @@ function App() {
           </>
         )}
       </main>
+      <Analytics />
     </div>
   )
 }
