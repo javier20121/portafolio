@@ -336,7 +336,7 @@ export default function EveluSection() {
         )
         .to({}, { duration: 1.0 });
 
-      // ── ESCENA 6: Clímax — Brandboard Oficial Completo + CTA ──
+      // ── ESCENA 6: Clímax — Brandboard Oficial Completo ──
       tl.to(q('.evelu-stationery-scene'), {
         scale: 0.9,
         opacity: 0,
@@ -350,6 +350,20 @@ export default function EveluSection() {
           q('.evelu-climax-sheet'),
           { scale: 0.85, y: 70, duration: 0.75, ease: 'power3.out' },
           '<'
+        )
+        .to(
+          q('.evelu-climax-sheet img'),
+          {
+            y: () =>
+              -Math.max(
+                q('.evelu-climax-sheet img').offsetHeight -
+                  q('.evelu-climax-sheet').offsetHeight,
+                0
+              ),
+            duration: 2.6,
+            ease: 'none',
+          },
+          '<0.85'
         )
         .to({}, { duration: 0.9 });
     });
@@ -383,7 +397,22 @@ export default function EveluSection() {
         .to({}, { duration: 0.6 })
         .to(q('.evelu-stationery-scene'), { opacity: 0, pointerEvents: 'none', duration: 0.6 })
         .to(q('.evelu-climax-scene'), { opacity: 1, pointerEvents: 'auto', duration: 0.8 })
-        .from(q('.evelu-climax-sheet'), { scale: 0.88, opacity: 0, duration: 0.8 }, '<');
+        .from(q('.evelu-climax-sheet'), { scale: 0.88, opacity: 0, duration: 0.8 }, '<')
+        .to(
+          q('.evelu-climax-sheet img'),
+          {
+            y: () =>
+              -Math.max(
+                q('.evelu-climax-sheet img').offsetHeight -
+                  q('.evelu-climax-sheet').offsetHeight,
+                0
+              ),
+            duration: 2.6,
+            ease: 'none',
+          },
+          '<0.85'
+        )
+        .to({}, { duration: 0.6 });
     });
 
     return () => {
@@ -688,11 +717,15 @@ export default function EveluSection() {
         </div>
 
         {/* ══════════════════════════════════════════════════
-            ESCENA 6: Clímax — Brandboard Oficial Completo + CTA
+            ESCENA 6: Clímax — Brandboard Oficial Completo
             ══════════════════════════════════════════════════ */}
         <div className="evelu-climax-scene">
           <div className="evelu-climax-sheet">
-            <img src={eveluImg} alt="Brandboard Evelu Oficial" />
+            <img
+              src={eveluImg}
+              alt="Brandboard Evelu Oficial"
+              onLoad={() => ScrollTrigger.refresh()}
+            />
           </div>
 
           <div className="evelu-climax-footer">

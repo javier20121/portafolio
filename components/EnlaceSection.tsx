@@ -204,6 +204,20 @@ export default function EnlaceSection() {
           { scale: 0.85, y: 70, duration: 0.75, ease: 'power3.out' },
           '<'
         )
+        .to(
+          q('.enlace-climax-sheet img'),
+          {
+            y: () =>
+              -Math.max(
+                q('.enlace-climax-sheet img').offsetHeight -
+                  q('.enlace-climax-sheet').offsetHeight,
+                0
+              ),
+            duration: 2.6,
+            ease: 'none',
+          },
+          '<0.85'
+        )
         .to({}, { duration: 0.9 });
     });
 
@@ -236,7 +250,22 @@ export default function EnlaceSection() {
         .to({}, { duration: 0.6 })
         .to(q('.enlace-ecosystem-scene'), { opacity: 0, pointerEvents: 'none', duration: 0.6 })
         .to(q('.enlace-climax-scene'), { opacity: 1, pointerEvents: 'auto', duration: 0.8 })
-        .from(q('.enlace-climax-sheet'), { scale: 0.88, opacity: 0, duration: 0.8 }, '<');
+        .from(q('.enlace-climax-sheet'), { scale: 0.88, opacity: 0, duration: 0.8 }, '<')
+        .to(
+          q('.enlace-climax-sheet img'),
+          {
+            y: () =>
+              -Math.max(
+                q('.enlace-climax-sheet img').offsetHeight -
+                  q('.enlace-climax-sheet').offsetHeight,
+                0
+              ),
+            duration: 2.6,
+            ease: 'none',
+          },
+          '<0.85'
+        )
+        .to({}, { duration: 0.6 });
     });
 
     return () => {
@@ -566,11 +595,15 @@ export default function EnlaceSection() {
         </div>
 
         {/* ══════════════════════════════════════════════════
-            ESCENA 6: Lámina Completa (Clímax) + CTA
+            ESCENA 6: Lámina Completa (Clímax)
             ══════════════════════════════════════════════════ */}
         <div className="enlace-climax-scene">
           <div className="enlace-climax-sheet">
-            <img src={enlaceImg} alt="Brandboard Enlace Oficial" />
+            <img
+              src={enlaceImg}
+              alt="Brandboard Enlace Oficial"
+              onLoad={() => ScrollTrigger.refresh()}
+            />
           </div>
 
           <div className="enlace-climax-footer">

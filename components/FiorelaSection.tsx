@@ -270,7 +270,7 @@ export default function FiorelaSection() {
         )
         .to({}, { duration: 1.0 });
 
-      // ── ESCENA 6: Clímax — Brandboard Oficial Completo + CTA ──
+      // ── ESCENA 6: Clímax — Brandboard Oficial Completo ──
       tl.to(q('.f-collateral-scene'), {
         scale: 0.9,
         opacity: 0,
@@ -283,6 +283,19 @@ export default function FiorelaSection() {
           q('.f-climax-sheet'),
           { scale: 0.85, y: 70, duration: 0.75, ease: 'power3.out' },
           '<'
+        )
+        .to(
+          q('.f-climax-sheet img'),
+          {
+            y: () =>
+              -Math.max(
+                q('.f-climax-sheet img').offsetHeight - q('.f-climax-sheet').offsetHeight,
+                0
+              ),
+            duration: 2.6,
+            ease: 'none',
+          },
+          '<0.85'
         )
         .to({}, { duration: 0.9 });
     });
@@ -317,7 +330,21 @@ export default function FiorelaSection() {
         .to({}, { duration: 0.6 })
         .to(q('.f-packaging-scene'), { opacity: 0, pointerEvents: 'none', duration: 0.6 })
         .to(q('.f-climax-scene'), { opacity: 1, pointerEvents: 'auto', duration: 0.8 })
-        .from(q('.f-climax-sheet'), { scale: 0.88, opacity: 0, duration: 0.8 }, '<');
+        .from(q('.f-climax-sheet'), { scale: 0.88, opacity: 0, duration: 0.8 }, '<')
+        .to(
+          q('.f-climax-sheet img'),
+          {
+            y: () =>
+              -Math.max(
+                q('.f-climax-sheet img').offsetHeight - q('.f-climax-sheet').offsetHeight,
+                0
+              ),
+            duration: 2.6,
+            ease: 'none',
+          },
+          '<0.85'
+        )
+        .to({}, { duration: 0.6 });
     });
 
     return () => {
@@ -618,11 +645,15 @@ export default function FiorelaSection() {
         </div>
 
         {/* ══════════════════════════════════════════════════
-            ESCENA 6: Clímax — Brandboard Oficial Completo + CTA
+            ESCENA 6: Clímax — Brandboard Oficial Completo
             ══════════════════════════════════════════════════ */}
         <div className="f-climax-scene">
           <div className="f-climax-sheet">
-            <img src={fiorelaImg} alt="Brandboard Farmacia Fiorela Oficial" />
+            <img
+              src={fiorelaImg}
+              alt="Brandboard Farmacia Fiorela Oficial"
+              onLoad={() => ScrollTrigger.refresh()}
+            />
           </div>
 
           <div className="f-climax-footer">

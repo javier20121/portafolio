@@ -672,8 +672,10 @@
 
 .evelu-climax-sheet {
   position: relative;
-  max-width: min(90vw, 750px);
-  max-height: 62vh;
+  flex: none;
+  box-sizing: border-box;
+  width: min(43vh, 490px, calc(100vw - 4rem));
+  aspect-ratio: 0.7;
   border-radius: 1.25rem;
   border: 4px solid var(--ev-ink);
   box-shadow: 0 25px 60px rgba(29, 27, 26, 0.28), -8px 8px 0 var(--ev-ink);
@@ -683,9 +685,9 @@
 
 .evelu-climax-sheet img {
   width: 100%;
-  height: 100%;
-  object-fit: cover;
+  height: auto;
   display: block;
+  will-change: transform;
 }
 
 .evelu-climax-footer {
