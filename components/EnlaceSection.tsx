@@ -190,7 +190,7 @@ export default function EnlaceSection() {
         )
         .to({}, { duration: 1.0 });
 
-      // ── 6. Clímax: Brandboard Completo + CTA ──
+      // ── 6. Clímax: Brandboard Completo ──
       tl.to(q('.enlace-ecosystem-scene'), {
         scale: 0.9,
         opacity: 0,
@@ -606,15 +606,15 @@ export default function EnlaceSection() {
             />
           </div>
 
-          <div className="enlace-climax-footer">
-            <div className="enlace-climax-footer__top">
-              <div>
-                Caso de Estudio <strong>#01 ENLACE</strong>
-              </div>
-              <div>
-                Diseño por <span>Criatto Estudio Creativo</span>
-              </div>
-            </div>
+          <div className="enlace-climax-info">
+            <h3 className="enlace-climax-title">Enlace</h3>
+            <p className="enlace-climax-credit">
+              Caso de estudio #01 · Diseño de Criatto Estudio Creativo.
+            </p>
+            <p className="enlace-climax-description">
+              Una identidad dinámica para radio, streaming y eventos en vivo, creada para conectar
+              audiencias y acompañar cada transmisión.
+            </p>
           </div>
         </div>
       </div>

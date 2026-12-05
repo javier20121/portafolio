@@ -656,15 +656,15 @@ export default function FiorelaSection() {
             />
           </div>
 
-          <div className="f-climax-footer">
-            <div className="f-climax-footer__top">
-              <div>
-                Caso de Estudio <strong>#03 FARMACIA FIORELA</strong>
-              </div>
-              <div>
-                Diseño por <span>Criatto Estudio Creativo</span>
-              </div>
-            </div>
+          <div className="f-climax-info">
+            <h3 className="f-climax-title">Farmacia Fiorela</h3>
+            <p className="f-climax-credit">
+              Caso de estudio #03 · Diseño de Criatto Estudio Creativo.
+            </p>
+            <p className="f-climax-description">
+              Una identidad farmacéutica que combina confianza y claridad clínica con una presencia
+              cercana, cálida y orientada al bienestar.
+            </p>
           </div>
         </div>
       </div>

@@ -343,7 +343,7 @@ export default function EveluSection() {
         pointerEvents: 'none',
         duration: 0.6,
       })
-        .to(q('.evelu-stage'), { backgroundColor: '#EFE5D8', duration: 0.4 }, '<')
+        .to(q('.evelu-stage'), { backgroundColor: '#00B5AD', duration: 0.4 }, '<')
         .to(q('.evelu-section-pill'), { opacity: 0, y: -30, duration: 0.3 }, '<')
         .to(q('.evelu-climax-scene'), { opacity: 1, pointerEvents: 'auto', duration: 0.7 }, '<0.2')
         .from(
@@ -728,15 +728,15 @@ export default function EveluSection() {
             />
           </div>
 
-          <div className="evelu-climax-footer">
-            <div className="evelu-climax-footer__top">
-              <div>
-                Caso de Estudio <strong>#02 EVELU</strong>
-              </div>
-              <div>
-                Diseño por <span>Criatto Estudio Creativo</span>
-              </div>
-            </div>
+          <div className="evelu-climax-info">
+            <h3 className="evelu-climax-title">Evelu</h3>
+            <p className="evelu-climax-credit">
+              Caso de estudio #02 · Diseño de Criatto Estudio Creativo.
+            </p>
+            <p className="evelu-climax-description">
+              Una marca cálida y artesanal que transforma el papel, los pliegues y los regalos
+              personalizados en momentos especiales.
+            </p>
           </div>
         </div>
       </div>

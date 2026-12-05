@@ -805,21 +805,24 @@
   position: absolute;
   inset: 0;
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   align-items: center;
   justify-content: center;
+  gap: clamp(2rem, 6vw, 6rem);
   z-index: 30;
-  padding: 2rem;
+  padding: clamp(4.5rem, 9vh, 6rem) clamp(1.5rem, 4vw, 4rem) 2rem;
   opacity: 0;
-  text-align: center;
+  text-align: left;
   pointer-events: none;
+  background-color: var(--f-green);
 }
 
 .f-climax-sheet {
   position: relative;
   flex: none;
   box-sizing: border-box;
-  width: min(43vh, 490px, calc(100vw - 4rem));
+  height: min(calc(100svh - 8rem), 700px);
+  width: auto;
   aspect-ratio: 0.7;
   border-radius: 1.25rem;
   border: 4px solid var(--f-gold);
@@ -835,30 +838,37 @@
   will-change: transform;
 }
 
-.f-climax-footer {
-  margin-top: 1.25rem;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.9rem;
+.f-climax-info {
+  flex: 0 1 24rem;
+  max-width: 24rem;
   font-family: 'Cairo', sans-serif;
-  font-size: clamp(0.9rem, 1.35vw, 1.1rem);
-  color: var(--f-white);
+  color: var(--f-paper);
 }
 
-.f-climax-footer__top {
-  display: flex;
-  align-items: center;
-  gap: 2rem;
+.f-climax-title {
+  margin: 0;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-style: italic;
+  font-weight: 700;
+  font-size: clamp(2.6rem, 4.8vw, 4.6rem);
+  line-height: 1.05;
+  color: var(--f-paper);
 }
 
-.f-climax-footer strong {
+.f-climax-credit {
+  margin: 0.9rem 0 0;
+  font-size: clamp(0.9rem, 1.1vw, 1.02rem);
+  line-height: 1.55;
   color: var(--f-gold-light);
+  font-weight: 700;
 }
 
-.f-climax-footer span {
-  color: #fa1b8c;
-  font-weight: 800;
+.f-climax-description {
+  margin: 1rem 0 0;
+  max-width: 35rem;
+  font-size: clamp(1rem, 1.2vw, 1.15rem);
+  line-height: 1.65;
+  color: #e7efed;
 }
 
 /* ── Responsive ── */
@@ -874,5 +884,48 @@
   .f-bag-showcase,
   .f-signage-box {
     display: none;
+  }
+  .f-climax-scene {
+    flex-direction: column;
+    gap: 1.25rem;
+    padding: 4.5rem 1.25rem 1.5rem;
+    text-align: center;
+  }
+  .f-climax-sheet {
+    height: min(45svh, 460px);
+  }
+  .f-climax-info {
+    flex: none;
+    width: 100%;
+    max-width: 38rem;
+  }
+  .f-climax-title {
+    font-size: clamp(2rem, 9vw, 2.8rem);
+  }
+  .f-climax-credit {
+    margin-top: 0.5rem;
+    font-size: 0.82rem;
+  }
+  .f-climax-description {
+    margin-top: 0.6rem;
+    font-size: 0.95rem;
+    line-height: 1.45;
+  }
+}
+
+@media (max-width: 900px) and (max-height: 600px) {
+  .f-climax-scene {
+    gap: 0.5rem;
+    padding: 3rem 1rem 1rem;
+  }
+  .f-climax-sheet {
+    height: min(34svh, 220px);
+  }
+  .f-climax-title {
+    font-size: 2rem;
+  }
+  .f-climax-description {
+    margin-top: 0.35rem;
+    font-size: 0.82rem;
   }
 }
