@@ -41,20 +41,16 @@ function App() {
     <div className="relative w-full h-full">
       <main className="relative z-10">
         <About photoSrc="/cami.jpeg" />
-        {cartelReady && (
-          <>
-            <EnlaceSection />
-            <EveluSection />
-            <FiorelaSection />
-            <MissBonitaSection />
-            <CartelSection
-              src="/cartel.glb"
-              scrollLength={6.5}
-              pin={true}
-              onReady={() => setCartelReady(true)}
-            />
-          </>
-        )}
+        <EnlaceSection />
+        <EveluSection />
+        <FiorelaSection />
+        <MissBonitaSection />
+        <CartelSection
+          src="/cartel.glb"
+          scrollLength={6.5}
+          pin={true}
+          onReady={() => setCartelReady(true)}
+        />
       </main>
     </div>
   )
