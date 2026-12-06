@@ -7,7 +7,10 @@
  *   <script>new CursorSwarm({ cursors: 3 }).init();</script>
  */
 (function (root, factory) {
-    if (typeof module === 'object' && module.exports) module.exports = factory();
+    if (typeof module === 'object' && module.exports) {
+        module.exports = factory();
+        root.CursorSwarm = module.exports;
+    }
     else if (typeof define === 'function' && define.amd) define([], factory);
     else root.CursorSwarm = factory();
 })(typeof self !== 'undefined' ? self : this, function () {
