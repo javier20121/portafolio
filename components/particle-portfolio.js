@@ -8,8 +8,6 @@ const wordEl = document.getElementById('word');
 const canvas = document.getElementById('particles');
 const stage = document.getElementById('stage');
 const cursor = document.getElementById('cursor');
-const menu = document.getElementById('menu');
-const menuItem = menu?.querySelector('.menu-item.enabled');
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 let animationUnlocked = false;
 let particleTextBounds = null;
@@ -472,53 +470,12 @@ function playIntro() {
   });
 }
 
-function showRipple(x, y) {
-  const ripple = document.createElement('span');
-  ripple.className = 'ripple';
-  ripple.style.left = `${x}px`;
-  ripple.style.top = `${y}px`;
-  stage?.appendChild(ripple);
-  setTimeout(() => ripple.remove(), 650);
-}
-
-function spawnBubble(x, y) {
-  const bubble = document.createElement('span');
-  bubble.className = 'bubble';
-  bubble.style.left = `${x}px`;
-  bubble.style.top = `${y}px`;
-  bubble.style.setProperty('--size', `${12 + Math.random() * 24}px`);
-  bubble.style.setProperty('--dx', `${(Math.random() - 0.5) * 80}px`);
-  bubble.style.setProperty('--dy', `${-30 - Math.random() * 50}px`);
-  stage?.appendChild(bubble);
-  setTimeout(() => bubble.remove(), 900);
-}
-
 function setCursorPosition(x, y) {
   if (!cursor) return;
   cursor.style.left = `${x}px`;
   cursor.style.top = `${y}px`;
   cursor.style.opacity = '1';
   cursor.style.transform = 'translate(-50%, -50%) scale(1)';
-}
-
-function showMenu(x, y) {
-  if (!menu) return;
-  menu.style.left = `${x}px`;
-  menu.style.top = `${y + 12}px`;
-  menu.style.opacity = '1';
-  menu.style.pointerEvents = 'auto';
-  menu.style.transform = 'translate(0, 0) scale(1)';
-  menu.classList.add('visible');
-  menu.setAttribute('aria-hidden', 'false');
-}
-
-function hideMenu() {
-  if (!menu) return;
-  menu.style.opacity = '0';
-  menu.style.pointerEvents = 'none';
-  menu.style.transform = 'translate(-12px, -10px) scale(0.85)';
-  menu.classList.remove('visible');
-  menu.setAttribute('aria-hidden', 'true');
 }
 
 if (stage && cursor) {
@@ -537,66 +494,10 @@ if (stage && cursor) {
     updateCursor(event);
   });
 
-  window.addEventListener('pointerdown', (event) => {
-    if (window.matchMedia('(pointer: coarse)').matches) return;
-    cursor.classList.add('pressed');
-    showRipple(event.clientX - stage.getBoundingClientRect().left, event.clientY - stage.getBoundingClientRect().top);
-    setTimeout(() => cursor.classList.remove('pressed'), 120);
-  });
-
-  window.addEventListener('pointerup', () => cursor.classList.remove('pressed'));
-
   window.addEventListener('pointerleave', () => {
     cursor.classList.remove('visible');
     cursor.style.opacity = '0';
   });
-
-  stage.addEventListener('click', (event) => {
-    const rect = stage.getBoundingClientRect();
-    const x = event.clientX - rect.left;
-    const y = event.clientY - rect.top;
-    const wordRect = wordEl?.getBoundingClientRect();
-    const inWord = wordRect && event.clientX >= wordRect.left && event.clientX <= wordRect.right && event.clientY >= wordRect.top && event.clientY <= wordRect.bottom;
-
-    if (inWord || event.target === canvas || event.target === stage) {
-      event.stopPropagation();
-      showMenu(x, y);
-      showRipple(x, y);
-      window.dispatchEvent(new CustomEvent('portfolio:burst', { detail: { x: event.clientX, y: event.clientY } }));
-    }
-  });
-
-  document.addEventListener('click', (event) => {
-    const target = event.target;
-    const shouldIgnore = !menu || menu.contains(target) || target === stage || target === canvas || target.closest('#word');
-    if (!shouldIgnore) {
-      hideMenu();
-    }
-  });
-
-  menuItem?.addEventListener('mouseenter', () => {
-    menuItem.classList.add('hovered');
-    const rect = menuItem.getBoundingClientRect();
-    const x = rect.left + rect.width / 2;
-    const y = rect.top + rect.height / 2;
-    for (let i = 0; i < 7; i += 1) {
-      spawnBubble(x, y);
-    }
-  });
-
-  menuItem?.addEventListener('mouseleave', () => menuItem.classList.remove('hovered'));
-
-  menuItem?.addEventListener('click', (event) => {
-    event.stopPropagation();
-    menuItem.classList.add('pressed');
-    setTimeout(() => menuItem.classList.remove('pressed'), 150);
-    const rect = menuItem.getBoundingClientRect();
-    for (let i = 0; i < 16; i += 1) {
-      spawnBubble(rect.left + rect.width / 2, rect.top + rect.height / 2);
-    }
-    hideMenu();
-  });
-
 }
 
 if (canvas) {
@@ -889,26 +790,6 @@ if (canvas) {
       calm = false;
       scheduleDraw();
     });
-    // click: onda suave que empuja las burbujas
-    window.addEventListener('portfolio:burst', (event) => {
-      if (!bounds || reduced) return;
-      const live = canvas.getBoundingClientRect();
-      const bx = event.detail.x - live.left;
-      const by = event.detail.y - live.top;
-      particles.forEach((particle) => {
-        const dx = particle.x - bx;
-        const dy = particle.y - by;
-        const distance = Math.hypot(dx, dy);
-        if (distance > 0 && distance < 260) {
-          const push = (1 - distance / 260) * 11;
-          particle.vx += (dx / distance) * push;
-          particle.vy += (dy / distance) * push;
-        }
-      });
-      calm = false;
-      scheduleDraw();
-    });
-
     canvas.addEventListener('mousemove', updatePointer);
     canvas.addEventListener('touchmove', updatePointer, { passive: true });
     canvas.addEventListener('mouseleave', () => { pointer.active = false; });
