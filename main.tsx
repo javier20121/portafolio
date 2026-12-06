@@ -1,6 +1,7 @@
 import { StrictMode, useState, useEffect } from 'react'
 import { createRoot } from 'react-dom/client'
 import About from './components/About.tsx'
+import RRSSCarousel from './components/RRSSCarousel'
 import CartelSection from './cartel/files/CartelSection'
 import EnlaceSection from './components/EnlaceSection.tsx'
 import EveluSection from './components/EveluSection.tsx'
@@ -41,6 +42,7 @@ function App() {
     <div className="relative w-full h-full">
       <main className="relative z-10">
         <About photoSrc="/cami.jpeg" />
+        <RRSSCarousel />
         <EnlaceSection />
         <EveluSection />
         <FiorelaSection />

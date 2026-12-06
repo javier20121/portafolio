@@ -59,6 +59,7 @@
         speed: 1,                   // global speed multiplier
         adaptiveSpeed: true,        // speed up when the backlog grows (fast scrolling)
         maxSpeed: 4,
+        strictRoles: false,          // do not reassign work to agents without the requested role
         trigger: 0.88,              // build when an element's top crosses this viewport fraction
         typeDuration: 1.6,          // max seconds to type one block
         hud: true,                  // status pill with the current job and build progress
@@ -72,6 +73,7 @@
                                     // already built one, dragged into place and then changed into the real content
         relocation: false,          // true | 0..1: some elements are built out of place, then dragged into position
         zIndex: 2147483000,
+        clean: false,               // piel limpia estilo Figma: etiqueta redondeada, flecha con borde blanco, cursor de texto fino
         respectReducedMotion: true, // do nothing for prefers-reduced-motion users
         onBuild: null,              // (el, type, agent) => {}
         onUnbuild: null,
@@ -179,6 +181,7 @@
 .cs-cur em{position:absolute;left:18px;top:-18px;font:700 10px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-style:normal;letter-spacing:.04em;white-space:nowrap;background:#111;color:#fff;border:1px solid var(--c);border-radius:3px;padding:3px 6px;opacity:0;transform:translateY(4px);transition:opacity .2s ease,transform .2s ease}
 .cs-cur.cs-flip em{left:auto;right:4px}
 .cs-cur.cs-key em{opacity:1;transform:none}
+.cs-cur.cs-tracing span{opacity:0!important}
 .cs-drop{position:absolute;top:0;left:0;border:1.5px dashed var(--c);background:color-mix(in srgb,var(--c) 7%,transparent);border-radius:4px;opacity:0;transition:opacity .3s ease}
 .cs-ghost{pointer-events:none!important;transition:none!important}
 .cs-cur.cs-dim{opacity:.45}.cs-cur.cs-dim span{opacity:0}
@@ -209,6 +212,11 @@
 .cs-hud i{width:7px;height:7px;border-radius:50%;flex:none;background:currentColor;transition:background .3s}
 .cs-hud .cs-st{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46ch;color:var(--cs-hud-mute,#a3a29d)}
 .cs-hud .cs-pct{margin-left:4px;min-width:5ch;text-align:right}
+.cs-clean .cs-cur{filter:drop-shadow(0 3px 8px rgba(24,0,48,.35))}
+.cs-clean .cs-cur path{stroke:#fff;stroke-width:1.4}
+.cs-clean .cs-cur span{left:15px;top:21px;padding:5px 10px;border-radius:4px 11px 11px 11px;font:600 11px/1 Inter,'Helvetica Neue',system-ui,-apple-system,'Segoe UI',sans-serif;letter-spacing:0}
+.cs-clean .cs-cur em{padding:4px 9px;border:0;border-radius:999px;background:#fff;color:#2b0a4d;font:600 10px/1 Inter,'Helvetica Neue',system-ui,sans-serif;letter-spacing:.02em;box-shadow:0 4px 14px rgba(24,0,48,.25)}
+.cs-clean .cs-caret{width:2px;border-radius:2px;box-shadow:none}
 html.cs-cloak body{visibility:hidden}
 `;
     const injectStyle = () => {
@@ -306,6 +314,7 @@ html.cs-cloak body{visibility:hidden}
             this.layer.className = 'cs-layer';
             this.layer.setAttribute('aria-hidden', 'true');
             this.layer.style.zIndex = this.opts.zIndex;
+            if (this.opts.clean) this.layer.classList.add('cs-clean');
             document.body.appendChild(this.layer);
             if (this.opts.hud) this._makeHud();
 
@@ -351,6 +360,65 @@ html.cs-cloak body{visibility:hidden}
 
         toggle() { return this.state === 'paused' ? this.resume() : this.pause(); }
 
+        hideAgent(name) {
+            const agent = this.agents.find(item => item.name === name);
+            if (!agent) throw new Error(`CursorSwarm: agent "${name}" was not found.`);
+            agent.cur.classList.add('cs-hidden');
+            return this;
+        }
+
+        async trace(routes, { duration = 1.6, onStart, onProgress } = {}) {
+            if (!this._alive()) return this;
+            if (!Array.isArray(routes) || !routes.length) throw new Error('CursorSwarm: trace requires at least one route.');
+            const prepared = routes.map(({ agentName, points }) => {
+                const agent = this.agents.find(item => item.name === agentName);
+                if (!agent) throw new Error(`CursorSwarm: agent "${agentName}" was not found.`);
+                if (!Array.isArray(points) || points.length < 2 || points.some(point =>
+                    !point || !Number.isFinite(point.x) || !Number.isFinite(point.y))) {
+                    throw new Error(`CursorSwarm: trace for "${agentName}" requires at least two valid points.`);
+                }
+                const segments = [];
+                let length = 0;
+                for (let i = 1; i < points.length; i++) {
+                    const start = points[i - 1], end = points[i];
+                    const segmentLength = Math.hypot(end.x - start.x, end.y - start.y);
+                    segments.push({ start, end, length: segmentLength });
+                    length += segmentLength;
+                }
+                return { agent, points, segments, length };
+            });
+
+            await Promise.all(prepared.map(async route => {
+                await route.agent.ready;
+                this._idleLook(route.agent, false);
+                route.agent.cur.classList.remove('cs-hidden');
+                route.agent.cur.classList.add('cs-tracing');
+                await this._travel(route.agent, () => route.points[0], .45);
+            }));
+            if (!this._alive()) return this;
+            if (onStart) onStart();
+
+            await Promise.all(prepared.map(route => this.clock.tween(duration, null, progress => {
+                let distance = route.length * progress;
+                let point = route.points[route.points.length - 1];
+                for (const segment of route.segments) {
+                    if (distance <= segment.length) {
+                        const ratio = segment.length ? distance / segment.length : 1;
+                        point = {
+                            x: lerp(segment.start.x, segment.end.x, ratio),
+                            y: lerp(segment.start.y, segment.end.y, ratio),
+                        };
+                        break;
+                    }
+                    distance -= segment.length;
+                }
+                this._place(route.agent, point.x, point.y);
+                if (onProgress) onProgress(route.agent.name, progress, point);
+            })));
+            prepared.forEach(route => route.agent.cur.classList.remove('cs-tracing'));
+            return this;
+        }
+
         /** Stop the swarm. By default everything still pending is revealed instantly. */
         stop({ reveal = true } = {}) {
             if (this.state === 'stopped' || this.state === 'destroyed' || this.state === 'idle') return this;
@@ -389,6 +457,71 @@ html.cs-cloak body{visibility:hidden}
         buildAll() {
             this.records.forEach(r => { r.want = 'built'; if (!r.active) this._finish(r); });
             this._updateHud();
+            return this;
+        }
+
+        /**
+         * Final coreografico: los agentes se alinean a la izquierda de `target` (elemento o rect), lo barren de lado
+         * a lado y se van hacia arriba. `onProgress(p, frontX)` corre en cada frame para que la pagina reaccione
+         * al barrido. Resuelve cuando los agentes ya salieron. Llamalo antes de stop().
+         */
+        async select(target, { agentName, duration = .75, onProgress } = {}) {
+            if (!this._alive()) return this;
+            const a = this.agents.find(agent => agent.name === agentName);
+            if (!a) throw new Error(`CursorSwarm: agent "${agentName}" was not found.`);
+            const el = resolveEl(target);
+            const R = el && el.getBoundingClientRect ? el.getBoundingClientRect() : target;
+            if (!R || !Number.isFinite(R.left) || !Number.isFinite(R.top) || !Number.isFinite(R.right) || !Number.isFinite(R.bottom)) {
+                throw new Error('CursorSwarm: selection target must be an element or a rectangle.');
+            }
+
+            this._idleLook(a, false);
+            a.cur.classList.remove('cs-hidden');
+            await this._travel(a, () => ({ x: R.left, y: R.top }), .45);
+            if (!this._alive()) return this;
+            await this.clock.tween(duration, EASE.inOut, p => {
+                const x = lerp(R.left, R.right, p);
+                const y = lerp(R.top, R.bottom, p);
+                this._place(a, x, y);
+                if (onProgress) onProgress(p, x, y);
+            });
+            if (this._alive()) this._idleLook(a, true);
+            return this;
+        }
+
+        async finale(target, { duration = 1.4, exit = 'up', label = null, agentName = null, onProgress } = {}) {
+            if (!this._alive() || !this.agents.length) return this;
+            const el = resolveEl(target);
+            const R = el && el.getBoundingClientRect ? el.getBoundingClientRect() : target;
+            const A = agentName ? this.agents.filter(agent => agent.name === agentName) : this.agents;
+            if (!A.length) throw new Error(`CursorSwarm: agent "${agentName}" was not found.`);
+            const n = A.length, stag = .07;
+            const lane = i => R.top + R.height * (i + 1) / (n + 1);
+            const x0 = R.left - 28, x1 = R.right + 28;
+            const smooth = t => t * t * (3 - 2 * t);
+            A.forEach(a => { this._idleLook(a, false); a.cur.classList.remove('cs-hidden'); });
+            await Promise.all(A.map((a, i) => this._travel(a, () => ({ x: x0, y: lane(i) }), .55 + i * .07)));
+            if (!this._alive()) return this;
+            if (label) A.forEach(a => this._key(a, label));
+            await this.clock.tween(duration, null, p => {
+                let front = -Infinity;
+                A.forEach((a, i) => {
+                    const q = smooth(clamp((p - i * stag) / (1 - (n - 1) * stag), 0, 1));
+                    const x = lerp(x0, x1, q);
+                    this._place(a, x, lane(i) + Math.sin(q * Math.PI * 2 + i * 2.1) * R.height * .06);
+                    front = Math.max(front, x);
+                });
+                if (onProgress) onProgress(p, front);
+            });
+            if (label) A.forEach(a => this._key(a, null));
+            if (exit && this._alive()) {
+                await Promise.all(A.map((a, i) => {
+                    const sx = a.x, sy = a.y;
+                    const tx = exit === 'up' ? sx + (i - (n - 1) / 2) * 140 : (sx < innerWidth / 2 ? -90 : innerWidth + 90);
+                    const ty = exit === 'up' ? -90 : sy;
+                    return this.clock.tween(.8 + i * .08, EASE.inOut, p => this._place(a, lerp(sx, tx, p), lerp(sy, ty, p)));
+                }));
+            }
             return this;
         }
 
@@ -700,7 +833,7 @@ html.cs-cloak body{visibility:hidden}
                 const name = c.name || (typeof o.names === 'function' ? o.names(i) : Array.isArray(o.names) && o.names[i]) || `AGENT·${String(i + 1).padStart(2, '0')}`;
                 const color = c.color || colors[i % colors.length];
                 const roles = c.role ? [].concat(c.role) : roleSets[i];
-                const a = { name, color, roles, q: [], busy: false, i, fixedColor: !!c.color, els: [] };
+                const a = { name, color, roles, q: [], busy: false, i, fixedColor: !!c.color, ink: c.ink || null, els: [] };
                 const mk = (cls, inner) => { const d = document.createElement('div'); d.className = cls; d.style.transform = OFF; if (inner) d.innerHTML = inner; this.layer.appendChild(d); a.els.push(d); return d; };
                 a.gh = mk('cs-gd cs-h'); a.gv = mk('cs-gd cs-v'); a.caret = mk('cs-caret');
                 a.mq = mk('cs-mq', '<i></i><i></i><i></i><i></i><b></b>'); a.lbl = a.mq.querySelector('b');
@@ -723,7 +856,7 @@ html.cs-cloak body{visibility:hidden}
 
         _paint(a, color) {
             a.color = color;
-            const ink = inkOn(color);
+            const ink = a.ink || inkOn(color);
             a.els.forEach(d => { d.style.setProperty('--c', color); d.style.setProperty('--ink', ink); });
             a.path.setAttribute('fill', color);
             a.path.setAttribute('stroke', ink);
@@ -852,8 +985,9 @@ html.cs-cloak body{visibility:hidden}
             const load = a => a.q.length + (a.busy ? 1 : 0);
             const pref = this.agents.filter(a => a.roles.includes(role));
             const best = list => list.reduce((m, a) => (load(a) < load(m) ? a : m));
-            let a = pref.length ? best(pref) : best(this.agents);
-            if (load(a) >= 2) { const g = best(this.agents); if (load(g) < load(a)) a = g; }
+            let a = pref.length ? best(pref) : (this.opts.strictRoles ? null : best(this.agents));
+            if (!a) return;
+            if (!this.opts.strictRoles && load(a) >= 2) { const g = best(this.agents); if (load(g) < load(a)) a = g; }
             rec.queued = true;
             rec.agent = a;
             a.q.push(rec);
