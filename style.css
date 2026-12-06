@@ -167,6 +167,14 @@ main {
   isolation: isolate;
   overflow: visible;
   border-radius: 20px;
+}
+
+.hero-particle-window__glass {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
   background: linear-gradient(132deg, rgba(91, 29, 151, 0.3), rgba(23, 0, 61, 0.2) 58%, rgba(114, 39, 196, 0.24));
   -webkit-backdrop-filter: blur(8px) saturate(1.25);
   backdrop-filter: blur(8px) saturate(1.25);
@@ -175,9 +183,11 @@ main {
     0 0 18px rgba(207, 135, 255, 0.75),
     0 0 46px rgba(140, 47, 255, 0.42),
     inset 0 0 22px rgba(255, 255, 255, 0.08);
+  clip-path: inset(0 0 100% 0 round 20px);
+  opacity: 0;
 }
 
-.hero-particle-window::before {
+.hero-particle-window__glass::before {
   position: absolute;
   z-index: 0;
   inset: 0;
@@ -217,6 +227,8 @@ main {
   height: 56px;
   border-radius: 20px 20px 0 0;
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.13), rgba(238, 210, 255, 0.025));
+  opacity: 0;
+  clip-path: inset(0 100% 0 0 round 20px 20px 0 0);
 }
 
 .hero-particle-window__divider {
@@ -226,7 +238,7 @@ main {
   left: 0;
   height: 1px;
   transform: scaleX(0);
-  transform-origin: right center;
+  transform-origin: left center;
   background: linear-gradient(90deg, rgba(232, 199, 255, 0.92), rgba(255, 255, 255, 0.84), rgba(201, 140, 255, 0.92));
   box-shadow: 0 0 8px rgba(203, 140, 255, 0.8);
 }

@@ -170,10 +170,11 @@ function createParticleWindow() {
   frame.style.width = `${width}px`;
   frame.style.height = `${height}px`;
   frame.innerHTML = `
+    <div class="hero-particle-window__glass"></div>
     <svg class="hero-particle-window__outline" viewBox="0 0 ${width} ${height}" preserveAspectRatio="none">
-      <path class="hero-particle-window__edge hero-particle-window__top" d="M ${radius} 1 H ${width - radius} Q ${width - 1} 1 ${width - 1} ${radius}"></path>
-      <path class="hero-particle-window__edge hero-particle-window__left-bottom" d="M ${radius} 1 Q 1 1 1 ${radius} V ${height - radius} Q 1 ${height - 1} ${radius} ${height - 1} H ${width - radius}"></path>
-      <path class="hero-particle-window__edge hero-particle-window__right-bottom" d="M ${width - 1} ${radius} V ${height - radius} Q ${width - 1} ${height - 1} ${width - radius} ${height - 1}"></path>
+      <path class="hero-particle-window__edge hero-particle-window__top" d="M ${width - 1} ${radius} Q ${width - 1} 1 ${width - radius} 1 H ${radius}"></path>
+      <path class="hero-particle-window__edge hero-particle-window__left-bottom" d="M ${radius} 1 Q 1 1 1 ${radius} V ${height - radius} Q 1 ${height - 1} ${radius} ${height - 1} H ${width / 2}"></path>
+      <path class="hero-particle-window__edge hero-particle-window__right-bottom" d="M ${width - 1} ${radius} V ${height - radius} Q ${width - 1} ${height - 1} ${width - radius} ${height - 1} H ${width / 2}"></path>
     </svg>
     <div class="hero-particle-window__toolbar">
       <span class="hero-particle-window__divider"></span>
@@ -189,64 +190,66 @@ function createParticleWindow() {
 
   const edges = Array.from(frame.querySelectorAll('.hero-particle-window__edge'));
   const controls = frame.querySelectorAll('.hero-particle-window__controls i');
+  const glass = frame.querySelector('.hero-particle-window__glass');
   const toolbar = frame.querySelector('.hero-particle-window__toolbar');
   const divider = frame.querySelector('.hero-particle-window__divider');
   const add = frame.querySelector('.hero-particle-window__add');
   const pointer = frame.querySelector('.hero-particle-window__pointer');
-  const revealStatic = () => {
-    gsap.set(frame, { autoAlpha: 1 });
-    edges.forEach((edge) => {
-      edge.style.strokeDasharray = `${edge.getTotalLength()}`;
-      edge.style.strokeDashoffset = '0';
-    });
-    gsap.set([toolbar, controls, add, pointer], { autoAlpha: 1, scale: 1, transformOrigin: '50% 50%' });
-    gsap.set(divider, { scaleX: 1 });
+  const edgeByAgent = {
+    Tipografía: frame.querySelector('.hero-particle-window__top'),
+    Color: frame.querySelector('.hero-particle-window__left-bottom'),
+    Identidad: frame.querySelector('.hero-particle-window__right-bottom'),
   };
-  const animate = () => {
-    edges.forEach((edge) => {
-      const length = edge.getTotalLength();
-      edge.style.strokeDasharray = `${length}`;
-      edge.style.strokeDashoffset = `${length}`;
-    });
-    gsap.set([toolbar, controls, add, pointer], { autoAlpha: 0, scale: 0.7, transformOrigin: '50% 50%' });
-    gsap.set(divider, { scaleX: 0, transformOrigin: 'right center' });
-    const timeline = gsap.timeline();
-    timeline.fromTo(frame, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.2, ease: 'power1.out' }, 0);
-    edges.forEach((edge) => timeline.to(edge, {
-      strokeDashoffset: 0,
-      duration: 1.65,
-      ease: 'none',
-    }, 0));
-    timeline.to(toolbar, { autoAlpha: 1, scale: 1, duration: 0.24, ease: 'power1.out' }, 0.12);
-    timeline.to(divider, { scaleX: 1, duration: 0.36, ease: 'power2.out' }, 0.24);
-    timeline.to(controls, {
-      autoAlpha: 1,
-      scale: 1,
-      duration: 0.26,
-      stagger: 0.07,
-      ease: 'back.out(2)',
-    }, 0.3);
-    timeline.to(add, { autoAlpha: 1, scale: 1, duration: 0.28, ease: 'back.out(2)' }, 0.68);
-    timeline.to(pointer, { autoAlpha: 1, scale: 1, duration: 0.28, ease: 'back.out(2)' }, 1.12);
-    return new Promise((resolve) => timeline.eventCallback('onComplete', resolve));
+  const clamp01 = (value) => Math.max(0, Math.min(1, value));
+  const smoothReveal = (progress, threshold, span = 0.04) => {
+    const value = clamp01((progress - threshold) / span);
+    return value * value * (3 - 2 * value);
   };
+  const segmentLength = (start, end) => Math.hypot(end.x - start.x, end.y - start.y);
+  const polylineLength = (points) => points.slice(1).reduce(
+    (total, current, index) => total + segmentLength(points[index], current),
+    0,
+  );
   const point = (x, y) => ({ x: stageBounds.left + x, y: stageBounds.top + y });
+  const quadraticPoints = (start, control, end) => Array.from({ length: 12 }, (_, index) => {
+    const t = (index + 1) / 12;
+    const inverse = 1 - t;
+    return {
+      x: inverse * inverse * start.x + 2 * inverse * t * control.x + t * t * end.x,
+      y: inverse * inverse * start.y + 2 * inverse * t * control.y + t * t * end.y,
+    };
+  });
   const routes = [
     {
       agentName: 'Tipografía',
       points: [
+        point(left + radius, top + toolbarHeight / 2),
+        point(left + width - 12, top + toolbarHeight / 2),
+        point(left + width - 1, top + radius),
+        ...quadraticPoints(
+          point(left + width - 1, top + radius),
+          point(left + width - 1, top + 1),
+          point(left + width - radius, top + 1),
+        ),
         point(left + radius, top + 1),
-        point(left + width - radius, top + 1),
-        point(left + width - 1, top + toolbarHeight / 2),
       ],
     },
     {
       agentName: 'Color',
       points: [
-        point(left + 1, top + radius),
+        point(left + radius, top + 1),
+        ...quadraticPoints(
+          point(left + radius, top + 1),
+          point(left + 1, top + 1),
+          point(left + 1, top + radius),
+        ),
         point(left + 1, top + height - radius),
-        point(left + radius, top + height - 1),
-        point(left + width * 0.52, top + height - 1),
+        ...quadraticPoints(
+          point(left + 1, top + height - radius),
+          point(left + 1, top + height - 1),
+          point(left + radius, top + height - 1),
+        ),
+        point(left + width / 2, top + height - 1),
       ],
     },
     {
@@ -254,12 +257,101 @@ function createParticleWindow() {
       points: [
         point(left + width - 1, top + radius),
         point(left + width - 1, top + height - radius),
-        point(left + width - radius, top + height - 1),
-        point(left + width - 18, top + height + 5),
+        ...quadraticPoints(
+          point(left + width - 1, top + height - radius),
+          point(left + width - 1, top + height - 1),
+          point(left + width - radius, top + height - 1),
+        ),
+        point(left + width / 2, top + height - 1),
       ],
     },
   ];
-  return { animate, revealStatic, routes };
+  const typographyRoute = routes[0].points;
+  const dividerLength = segmentLength(typographyRoute[0], typographyRoute[1]);
+  const topStartDistance = dividerLength + segmentLength(typographyRoute[1], typographyRoute[2]);
+  const topLength = polylineLength(typographyRoute) - topStartDistance;
+  const identityRoute = routes[2].points;
+  const pointerStartDistance = identityRoute.slice(1, 4).reduce(
+    (total, current, index) => total + segmentLength(identityRoute[index], current),
+    0,
+  );
+  const identityRouteLength = polylineLength(identityRoute);
+  let visible = false;
+  let topReveal = 0;
+  let leftReveal = 0;
+  let rightReveal = 0;
+
+  edges.forEach((edge) => {
+    const length = edge.getTotalLength();
+    edge.style.strokeDasharray = `${length}`;
+    edge.style.strokeDashoffset = `${length}`;
+  });
+  gsap.set([glass, toolbar, controls, add, pointer], { autoAlpha: 0 });
+
+  const setGlassReveal = () => {
+    const progress = Math.min(topReveal, leftReveal, rightReveal);
+    glass.style.clipPath = `inset(0 0 ${(1 - progress) * 100}% 0 round ${radius}px)`;
+    gsap.set(glass, { autoAlpha: progress > 0 ? 1 : 0 });
+  };
+  const revealStatic = () => {
+    gsap.set(frame, { autoAlpha: 1 });
+    edges.forEach((edge) => {
+      edge.style.strokeDasharray = `${edge.getTotalLength()}`;
+      edge.style.strokeDashoffset = '0';
+    });
+    gsap.set([glass, toolbar, controls, add, pointer], { autoAlpha: 1, scale: 1, transformOrigin: '50% 50%' });
+    glass.style.clipPath = `inset(0 0 0 0 round ${radius}px)`;
+    toolbar.style.clipPath = `inset(0 0 0 0 round ${radius}px ${radius}px 0 0)`;
+    gsap.set(divider, { scaleX: 1 });
+  };
+  const reveal = (agentName, progress, cursorPoint) => {
+    if (!visible) {
+      visible = true;
+      gsap.set(frame, { autoAlpha: 1 });
+    }
+
+    const edge = edgeByAgent[agentName];
+    if (agentName === 'Tipografía') {
+      const distance = progress * polylineLength(typographyRoute);
+      const toolbarProgress = clamp01(distance / dividerLength);
+      const edgeProgress = clamp01((distance - topStartDistance) / topLength);
+      topReveal = progress;
+      edge.style.strokeDashoffset = `${edge.getTotalLength() * (1 - edgeProgress)}`;
+      toolbar.style.clipPath = `inset(0 ${(1 - toolbarProgress) * 100}% 0 0 round ${radius}px ${radius}px 0 0)`;
+      gsap.set(toolbar, { autoAlpha: toolbarProgress });
+      gsap.set(divider, { scaleX: toolbarProgress, transformOrigin: 'left center' });
+
+      Array.from(controls).forEach((control, index) => {
+        const controlCenter = 24 + 8.5 + index * 28;
+        const controlThreshold = (controlCenter - radius) / dividerLength;
+        const controlProgress = smoothReveal(toolbarProgress, controlThreshold, 0.035);
+        gsap.set(control, {
+          autoAlpha: controlProgress,
+          scale: 0.7 + controlProgress * 0.3,
+          transformOrigin: '50% 50%',
+        });
+      });
+      const addProgress = smoothReveal(toolbarProgress, 0.94, 0.06);
+      gsap.set(add, { autoAlpha: addProgress, scale: 0.7 + addProgress * 0.3, transformOrigin: '50% 50%' });
+      setGlassReveal();
+    } else {
+      edge.style.strokeDashoffset = `${edge.getTotalLength() * (1 - progress)}`;
+      const localY = cursorPoint.y - stageBounds.top - top;
+      const sideProgress = clamp01((localY - radius) / (height - radius * 2));
+      if (agentName === 'Color') leftReveal = sideProgress;
+      if (agentName === 'Identidad') {
+        rightReveal = sideProgress;
+        const pointerProgress = smoothReveal(progress, pointerStartDistance / identityRouteLength, 0.035);
+        gsap.set(pointer, {
+          autoAlpha: pointerProgress,
+          scale: 0.7 + pointerProgress * 0.3,
+          transformOrigin: '50% 50%',
+        });
+      }
+      setGlassReveal();
+    }
+  };
+  return { reveal, revealStatic, routes };
 }
 
 async function runFinale(swarm) {
@@ -306,12 +398,10 @@ async function runFinale(swarm) {
     window.dispatchEvent(new Event('portfolio:sweep-end'));
     await wait(0.45);
     const particleWindow = createParticleWindow();
-    let windowAnimation;
     await swarm.trace(particleWindow.routes, {
       duration: 1.65,
-      onStart: () => { windowAnimation = particleWindow.animate(); },
+      onProgress: (agentName, progress, point) => particleWindow.reveal(agentName, progress, point),
     });
-    await windowAnimation;
     swarm.agents.forEach((agent) => swarm.hideAgent(agent.name));
   } catch (error) {
     console.error('[portfolio] intro', error);
