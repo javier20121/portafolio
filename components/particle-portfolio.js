@@ -1,9 +1,15 @@
 import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import './cursor-swarm.js';
+
+gsap.registerPlugin(ScrollTrigger);
 
 const wordEl = document.getElementById('word');
-const letters = wordEl ? wordEl.querySelectorAll('span') : [];
-const letterA = document.getElementById('letterA');
 const canvas = document.getElementById('particles');
+const stage = document.getElementById('stage');
+const cursor = document.getElementById('cursor');
+const menu = document.getElementById('menu');
+const menuItem = menu?.querySelector('.menu-item.enabled');
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 let animationUnlocked = false;
 
@@ -23,118 +29,67 @@ function startAnimation() {
 }
 
 function playIntro() {
-  if (!canvas || !wordEl) return;
-
-  animationUnlocked = false;
-  gsap.killTweensOf([cursor, menu, letters, wordEl, canvas]);
-  gsap.set(letters, { opacity: 0, y: 14 });
-  gsap.set(wordEl, { opacity: 1, y: 0, visibility: 'visible' });
-  gsap.set(canvas, { opacity: 0 });
-  gsap.set(cursor, {
-    opacity: 0,
-    scale: 1,
-    x: 0,
-    y: 0,
-    left: stage.clientWidth * 0.72,
-    top: stage.clientHeight * 0.86,
-  });
-  gsap.set(menu, { opacity: 0, scale: 0.85, x: 0, y: 0 });
-  if (menuItem) menuItem.classList.remove('hovered', 'pressed');
-  hideMenu();
+  if (!canvas || !wordEl || !stage) return;
 
   if (reduced) {
     animationUnlocked = true;
-    gsap.set(letters, { opacity: 1, y: 0 });
+    gsap.set(wordEl, { visibility: 'hidden' });
     gsap.set(canvas, { opacity: 1 });
     window.dispatchEvent(new Event('portfolio:draw-static'));
     return;
   }
 
-  const tl = gsap.timeline();
+  let swarm;
+  const timeline = gsap.timeline({
+    scrollTrigger: {
+      trigger: stage,
+      start: 'top 85%',
+      once: true,
+    },
+  });
 
-  tl.to(letters, { opacity: 1, y: 0, duration: 0.6, stagger: 0.04, ease: 'power2.out' })
-    .to(cursor, { opacity: 1, duration: 0.3 }, '+=0.25')
-    .add(() => {
-      if (!letterA) return;
-      const rect = letterA.getBoundingClientRect();
-      const stageRect = stage.getBoundingClientRect();
-      const x = rect.left + rect.width / 2 - stageRect.left;
-      const y = rect.top + rect.height / 2 - stageRect.top;
-      gsap.to(cursor, {
-        left: x - 4,
-        top: y - 20,
-        duration: 1,
-        ease: 'power2.inOut',
-        onComplete: () => {
-          showRipple(x, y);
-          gsap.to(cursor, { scale: 0.82, duration: 0.08, yoyo: true, repeat: 1 });
-        },
-      });
-    })
-    .to({}, { duration: 1.3 })
-    .add(() => {
-      if (!letterA || !menu) return;
-      const rect = letterA.getBoundingClientRect();
-      const stageRect = stage.getBoundingClientRect();
-      const x = rect.right + 14 - stageRect.left;
-      const y = rect.bottom + 10 - stageRect.top;
-      showMenu(x, y - 12);
-    })
-    .to({}, { duration: 0.5 })
-    .add(() => {
-      if (!menuItem) return;
-      const rect = menuItem.getBoundingClientRect();
-      const stageRect = stage.getBoundingClientRect();
-      const x = rect.left + rect.width / 2 - stageRect.left;
-      const y = rect.top + rect.height / 2 - stageRect.top;
-      gsap.to(cursor, {
-        left: x - 4,
-        top: y - 6,
-        duration: 0.7,
-        ease: 'power2.inOut',
-        onComplete: () => {
-          menuItem.classList.add('hovered');
-          for (let i = 0; i < 7; i += 1) {
-            spawnBubble(x, y);
-          }
-        },
-      });
-    })
-    .to({}, { duration: 0.9 })
-    .add(() => {
-      if (!menuItem) return;
-      const rect = menuItem.getBoundingClientRect();
-      const stageRect = stage.getBoundingClientRect();
-      const x = rect.left + rect.width / 2 - stageRect.left;
-      const y = rect.top + rect.height / 2 - stageRect.top;
-      showRipple(x, y);
-      menuItem.classList.add('pressed');
-      for (let i = 0; i < 16; i += 1) {
-        spawnBubble(x, y);
-      }
-      gsap.to(cursor, { scale: 0.82, duration: 0.08, yoyo: true, repeat: 1 });
-    })
-    .to({}, { duration: 0.25 })
-    .to(menu, { opacity: 0, scale: 0.9, duration: 0.3 }, '<')
-    .to(cursor, { opacity: 0, duration: 0.25 }, '<')
-    .to({}, { duration: 0.1 })
-    .call(() => {
-      hideMenu();
-      startAnimation();
-      // Forzar la visibilidad del root de React inmediatamente
-      const root = document.getElementById('root');
-      if (root) {
-        root.style.opacity = '1';
-        root.style.visibility = 'visible';
-        root.style.display = 'block';
-      }
-    });
+  timeline.call(() => {
+    gsap.set(wordEl, { visibility: 'visible', opacity: 1 });
+    stage.classList.add('is-building');
+    swarm = new window.CursorSwarm({
+      root: stage,
+      targets: '#word > span',
+      agents: [
+        { name: 'LAYOUT', color: '#ff5e00', role: 'type' },
+        { name: 'TIPO', color: '#3be8ff', role: 'type' },
+        { name: 'MOTION', color: '#c6ff3b', role: 'type' },
+      ],
+      startPosition: 'corners',
+      frames: false,
+      deconstruct: false,
+      spawn: false,
+      idle: 'hide',
+      exitAfterBuild: false,
+      speed: 1.25,
+      maxSpeed: 2.5,
+      typeDuration: 0.65,
+      hud: false,
+      labels: true,
+      marquee: false,
+      guides: false,
+      sparks: true,
+      caret: true,
+      respectReducedMotion: true,
+      zIndex: 65,
+      onDone: () => {
+        stage.classList.remove('is-building');
+        startAnimation();
+        const root = document.getElementById('root');
+        if (root) {
+          root.style.opacity = '1';
+          root.style.visibility = 'visible';
+          root.style.display = 'block';
+        }
+        swarm.stop({ reveal: true });
+      },
+    }).init();
+  });
 }
-
-const stage = document.getElementById('stage');
-const cursor = document.getElementById('cursor');
-const menu = document.getElementById('menu');
-const menuItem = menu?.querySelector('.menu-item.enabled');
 
 function showRipple(x, y) {
   const ripple = document.createElement('span');
@@ -527,4 +482,27 @@ if (canvas) {
     });
 }
 
-playIntro();
+let backgroundReady = document.querySelector('#hero-canvas')?.dataset.ready === 'true';
+let fontsReady = !document.fonts?.ready;
+let introStarted = false;
+
+function startWhenReady() {
+  if (!backgroundReady || !fontsReady || introStarted) return;
+  introStarted = true;
+  playIntro();
+}
+
+window.addEventListener('hero-background:ready', () => {
+  backgroundReady = true;
+  startWhenReady();
+}, { once: true });
+
+if (document.fonts?.ready) {
+  document.fonts.ready.then(() => {
+    fontsReady = true;
+    startWhenReady();
+  });
+} else {
+  fontsReady = true;
+  startWhenReady();
+}

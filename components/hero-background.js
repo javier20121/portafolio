@@ -196,6 +196,8 @@ export function initHeroBackground() {
   mesh.frustumCulled = false;
   scene.add(mesh);
 
+  let readyDispatched = false;
+
   // ---- Cursor ----
   const pointer = { tx: 0.5, ty: 0.5, x: 0.5, y: 0.5, inside: false, strength: 0, seen: false };
 
@@ -244,6 +246,11 @@ export function initHeroBackground() {
     );
 
     renderer.render(scene, camera);
+    if (!readyDispatched) {
+      readyDispatched = true;
+      canvas.dataset.ready = 'true';
+      window.dispatchEvent(new Event('hero-background:ready'));
+    }
   }
 
   function start() {
