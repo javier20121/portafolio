@@ -1,5 +1,6 @@
 import { StrictMode, useState, useEffect } from 'react'
 import { createRoot } from 'react-dom/client'
+import { Analytics } from '@vercel/analytics/react'
 import About from './components/About.tsx'
 import RRSSInstagram from './components/RRSSInstagram'
 import CartelSection from './cartel/files/CartelSection'
@@ -54,6 +55,7 @@ function App() {
           onReady={() => setCartelReady(true)}
         />
       </main>
+      <Analytics />
     </div>
   )
 }
